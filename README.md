@@ -33,6 +33,8 @@ To rebuild either version, run `python3 samples/the sample company/build_pptx.py
 | `scripts/score.py` | Scores and ranks targets on fit, recency, audience, and language |
 | `scripts/lint_copy.py` | Line checks on every draft, including figures that are not in the facts |
 | `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx`, and `plan.md` for review |
-| `scripts/firecrawl_api.py` | Optional direct Firecrawl calls for runs without the Firecrawl tools |
+| `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from the user's browser |
+| `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
+| `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the tools are not connected |
 
 `tests/run_the sample company.sh` runs every script on the the sample company sample. Run it from the repo root.

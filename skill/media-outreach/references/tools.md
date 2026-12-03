@@ -7,12 +7,23 @@ Use the first available option in each row. The scripts in `scripts/` do every s
 | Need | First choice | Fallback |
 |---|---|---|
 | Find coverage, bylines and creators | `firecrawl_search` with `query`, `limit` 10 to 20, `tbs` "qdr:m" for the past month or "qdr:y" for the year, `sources` ["news"] for news | `WebSearch` with mode "standard", then "extended" if thin; `scripts/firecrawl_api.py search` with FIRECRAWL_API_KEY |
-| Read an article and its byline | `firecrawl_scrape` with `url`, `onlyMainContent` true. Save the JSON result to `WORKDIR/pages/` and run `scripts/extract_meta.py` on it | `WebFetch` asking for title, author, date and summary; `scripts/firecrawl_api.py scrape URL --outdir WORKDIR/pages` |
+| Read an article and its byline | `firecrawl_scrape` with `url`, `onlyMainContent` true. Save the JSON result to `WORKDIR/pages/` and run `scripts/extract_meta.py` on it | See "Reading pages without Firecrawl" below |
 | Read a long result saved to a file | `Read` or `Bash` with python on the saved JSON | |
 | A reporter's other recent work | `firecrawl_search` "site:OUTLET-DOMAIN REPORTER NAME" with `tbs` "qdr:y", or scrape the author page on the outlet's site | `WebSearch` |
-| Creators on YouTube | `alexandria_library_read` with provider "youtube-com", capability "videos/search_videos" then "videos/channel_videos" | `firecrawl_search` "site:youtube.com TOPIC" |
+| Creators on YouTube | `alexandria_library_read` with provider "youtube-com", capability "videos/search_videos" then "videos/channel_videos" | `WebSearch` "site:youtube.com TOPIC", then read the channel page by the route below |
 | Podcasts | `firecrawl_search` for the show page on Apple Podcasts or Spotify, then `firecrawl_scrape` | `WebSearch` |
 | Regulator guidance | `firecrawl_search` "site:mas.gov.sg TOPIC" (or the market's regulator) | `WebSearch` |
+
+## Reading pages without Firecrawl
+
+Every route ends in a page record in `WORKDIR/pages/`, so `scripts/extract_meta.py` reads the byline, date and outlet the same way and still refuses to guess. Use the first that works for each page.
+
+1. Firecrawl. `firecrawl_scrape`, as above.
+2. Direct fetch, where scripts can reach the web (Claude Code on the user's machine, a terminal). `python3 scripts/fetch_page.py URL [URL ...] --outdir WORKDIR/pages`. It records the address asked for and the address served, so a redirect to another article is caught.
+3. The user's browser, where scripts cannot reach the web (a sandboxed cloud workspace) or a site blocks the fetch. In Claude in Chrome, open the article in a new tab, run the contents of `scripts/browser_snippet.js` with `javascript_tool`, save the string it returns to `WORKDIR/pages/raw-N.json` with Write, then run `python3 scripts/fetch_page.py --from-browser WORKDIR/pages/raw-N.json --requested URL --outdir WORKDIR/pages`. The snippet returns only the byline, date and title fields and a short excerpt, with query strings removed.
+4. Last resort. `WebFetch` asking for the title, author, publication date and a one-line summary. Its answer is a summary, not the page, so record the target with `byline_confirmed` false and `author_source` "web fetch summary", whatever name it gives. The pack then shows the byline as "to confirm".
+
+`scripts/firecrawl_api.py` is not a fallback for users without Firecrawl. It needs a Firecrawl API key and is only for runs where the key exists but the tools are not connected.
 
 Never use a people or contact enrichment tool to find a journalist's personal email. Contacts come from the client's media list or the outlet's published desk only.
 

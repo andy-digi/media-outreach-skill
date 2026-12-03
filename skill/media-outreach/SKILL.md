@@ -38,7 +38,7 @@ Set up a task list with the seven steps and a final check, and tick each off as 
 
 ## Step 1. Brief, where the company stands
 
-Research as `references/research.md` describes. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Scrape each article and run `extract_meta.py` on it so the author and date come from the page.
+Research as `references/research.md` describes. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Read each article into `WORKDIR/pages/` and run `extract_meta.py` on it so the author and date come from the page. Use Firecrawl where it is connected, and otherwise the fallback order in `references/tools.md` (direct fetch, then the user's browser, then a web fetch summary whose byline is always marked to confirm).
 
 If coverage reports an incident still under review, set `open_issue` true and a holding line drawn only from what the company or the outlets have said, with the current status left as a placeholder. Record positioning differences and anything unclear as client questions.
 
@@ -104,4 +104,4 @@ Create one Gmail draft per approved pitch, addressed from the client's media lis
 
 ## Rules that hold at every step
 
-Every finding carries a link and a date. Nothing is guessed: a byline the page does not show is "to confirm", a date the page does not show is left empty, and a fact with no source is not used. Contacts never come from private sources. No proactive pitch goes out during an open issue. The skill drafts and the person sends.
+Every finding carries a link and a date. The skill works without Firecrawl, through the fallbacks in `references/tools.md`, but never lowers the evidence bar to do so. Nothing is guessed: a byline the page does not show is "to confirm", a date the page does not show is left empty, and a fact with no source is not used. Contacts never come from private sources. No proactive pitch goes out during an open issue. The skill drafts and the person sends.

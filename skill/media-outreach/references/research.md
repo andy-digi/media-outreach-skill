@@ -28,7 +28,7 @@ Search patterns that work.
 - The company's own past coverage. A reporter who has interviewed the company before is a warm contact and is recorded as such.
 - Competitors' recent coverage, to find who covers the category.
 
-For every candidate, scrape the article page and run `scripts/extract_meta.py` on it. Record from the page.
+For every candidate, read the article page into `WORKDIR/pages/` by the first route in `references/tools.md` that works, and run `scripts/extract_meta.py` on it. Record from the page.
 - Name as printed in the byline, outlet, and the article's title, date and link.
 - Whether the byline was confirmed on the page (`byline_confirmed`). A redirected, paywalled or bylineless page is recorded as "byline to confirm", never guessed.
 - Beat. Confirm it from at least two pieces in the last six months, or the reporter's author page on the outlet's site. Record the second piece in `other_pieces` if found.

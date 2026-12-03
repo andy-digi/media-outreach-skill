@@ -11,7 +11,10 @@ Usage
   extract_meta.py FILE [FILE ...]            prints one JSON object per file
   extract_meta.py FILE ... --as-coverage     prints coverage records ready for tracker.py add
 """
-import argparse, html, json, re, sys
+import argparse, html, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fetch_page import parse_meta, to_text  # noqa: E402
 
 AUTHOR_KEYS = ["author", "article:author", "parsely-author", "authors", "author_1", "dc.creator",
                "sailthru.author", "byl", "twitter:data1"]
@@ -58,18 +61,24 @@ def norm_date(d):
 
 def from_record(rec, name=""):
     meta = rec.get("metadata") or {}
-    text = rec.get("markdown") or rec.get("html") or rec.get("rawHtml") or ""
+    raw = rec.get("html") or rec.get("rawHtml") or ""
+    text = rec.get("markdown") or (to_text(raw) if raw else "")
     outlet = first(meta, OUTLET_KEYS).lstrip("@")
     author = clean_author(first(meta, AUTHOR_KEYS), outlet)
     src = "metadata" if author else ""
     if not author:
-        m = JSONLD_AUTHOR.search(text) or BYLINE_RE.search(text[:6000])
+        m = JSONLD_AUTHOR.search(raw) or JSONLD_AUTHOR.search(text)
+        src = "structured data"
+        if not m:
+            m, src = BYLINE_RE.search(text[:6000]), "page text"
         if m:
             author = clean_author(m.group(1), outlet)
-            src = "page text" if author else ""
+        src = src if author else ""
     date = norm_date(first(meta, DATE_KEYS))
     if not date:
-        m = JSONLD_DATE.search(text)
+        m = (JSONLD_DATE.search(raw) or JSONLD_DATE.search(text)
+             or re.search(r'<time[^>]*datetime=["\']([^"\']+)', raw, re.I)
+             or re.search(r"<time[^>]*>\s*(\d{4}-\d{2}-\d{2})", raw, re.I))
         date = norm_date(m.group(1)) if m else ""
     title = first(meta, TITLE_KEYS)
     if outlet and title.endswith(" - " + outlet):
@@ -104,10 +113,7 @@ def load(fn):
             d = d["data"]
         return d
     if fn.endswith((".html", ".htm")):
-        meta = {}
-        for m in re.finditer(r'<meta\s+[^>]*?(?:property|name)=["\']([^"\']+)["\'][^>]*?content=["\']([^"\']*)["\']', raw, re.I):
-            meta.setdefault(m.group(1), html.unescape(m.group(2)))
-        return {"metadata": meta, "html": raw}
+        return {"metadata": parse_meta(raw), "html": raw}
     return {"metadata": {}, "markdown": raw}
 
 
