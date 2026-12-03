@@ -16,6 +16,23 @@ A Claude skill for media and creator outreach, in development. It will run one o
 
 To rebuild either version, run `python3 samples/the sample company/build_pptx.py` or `python3 samples/the sample company/slides/gen_slides.py`.
 
-## What comes next
+## The skill
 
-The skill itself, as a `SKILL.md` with scripts for the steps that can be programmed. Those are the coverage brief, the byline search, the target scoring, the tracker, and the pitch drafts, with the check and send steps kept for a person.
+`skill/media-outreach` is the skill. Share a situation or a story and it runs one outreach cycle. It researches where the company stands, proposes angles for a person to pick, finds and scores named journalists and creators from their recent work, drafts pitches in English and Chinese, and builds a review pack. It never sends anything.
+
+| File | What it does |
+|---|---|
+| `SKILL.md` | The seven steps and when each tool and script runs |
+| `references/research.md` | How to research the situation, the journalists, and the creators |
+| `references/pitch-writing.md` | The writing rules for pitches, creator notes, and holding lines |
+| `references/compliance.md` | Contacts, open issues, regulated products, and claims |
+| `references/tools.md` | Every tool call the skill makes, with fallbacks |
+| `scripts/tracker.py` | The cycle's tracker, with checks that every record is complete and sourced |
+| `scripts/extract_meta.py` | Reads byline, date, and outlet from scraped pages, and refuses to guess |
+| `scripts/brief.py` | The situation brief from 90 days of coverage |
+| `scripts/score.py` | Scores and ranks targets on fit, recency, audience, and language |
+| `scripts/lint_copy.py` | Line checks on every draft, including figures that are not in the facts |
+| `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx`, and `plan.md` for review |
+| `scripts/firecrawl_api.py` | Optional direct Firecrawl calls for runs without the Firecrawl tools |
+
+`tests/run_the sample company.sh` runs every script on the the sample company sample. Run it from the repo root.
