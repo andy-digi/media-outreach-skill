@@ -1,6 +1,6 @@
 # Tool calls the skill uses
 
-Use the first available option in each row. The scripts in `scripts/` do every step that does not need judgement or the network.
+Firecrawl is the primary tool. Use the first choice in each row when Firecrawl is in the session, and the fallback only when it is not, or when a Firecrawl call fails twice for the same item. The scripts in `scripts/` do every step that does not need judgement or the network.
 
 ## Research (steps 1 and 3)
 

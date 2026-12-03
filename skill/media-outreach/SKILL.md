@@ -36,6 +36,8 @@ python3 SCRIPTS/tracker.py init WORKDIR --company "NAME" --situation "WHAT THE U
 
 Set up a task list with the seven steps and a final check, and tick each off as it finishes.
 
+Then check once whether Firecrawl is available. Look for `firecrawl_search` and `firecrawl_scrape` among the session's tools, loading them with ToolSearch "firecrawl" if they are deferred. If they are there, Firecrawl is the primary tool for every search and every page read in the cycle. If they are not, use the secondary route in `references/tools.md` for the whole cycle (WebSearch for search; direct fetch, then the user's browser, then WebFetch for pages) and tell the user in one line that the run is without Firecrawl. If a Firecrawl call fails twice for one page or query, use the secondary route for that item only and carry on with Firecrawl for the rest.
+
 ## Step 1. Brief, where the company stands
 
 Research as `references/research.md` describes. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Read each article into `WORKDIR/pages/` and run `extract_meta.py` on it so the author and date come from the page. Use Firecrawl where it is connected, and otherwise the fallback order in `references/tools.md` (direct fetch, then the user's browser, then a web fetch summary whose byline is always marked to confirm).
