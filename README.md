@@ -23,11 +23,12 @@ A Claude skill for any media and creator outreach, from spokesperson commentary,
 | `scripts/score.py` | Scores and ranks targets on fit, recency, audience, and language |
 | `scripts/lint_copy.py` | Line checks on every draft, including figures that are not in the facts |
 | `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx`, and `plan.md` for review |
-| `scripts/evaluate.py` | Coverage results, message pull-through, hit rate, and what desks led on |
+| `scripts/briefing.py` | Interview briefing books for spokespeople, and media query briefings for the client's approver |
+| `scripts/evaluate.py` | Coverage results, message pull-through, outcomes, hit rate, open follow-ups, and what desks led on |
 | `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from the user's browser |
 | `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
 | `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the tools are not connected |
 
-`tests/run_cases.sh` runs every script on anonymised fixtures, covering the tracker checks, a planned spokesperson and human story cycle, reactive mode, peer check, voices, exclusives, copy checks, the review pack, evaluation, and byline reading by every route. Run it from the repo root.
+`tests/run_cases.sh` runs every script on anonymised fixtures, covering the tracker checks, a planned spokesperson and human story cycle, several markets and spokespeople, queries, follow-ups, briefing books, reactive mode, peer check, voices, exclusives, copy checks, the review pack, evaluation, and byline reading by every route. Run it from the repo root.
 
-`docs/case-study-test.md` records the test against thirteen past campaigns, described by type only, and what each changed in the skill.
+`docs/case-study-test.md` records two test passes against thirteen past campaigns, described by type only, and what each changed in the skill.

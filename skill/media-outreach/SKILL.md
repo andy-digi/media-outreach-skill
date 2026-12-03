@@ -45,7 +45,7 @@ Then check once whether Firecrawl is available. Look for `firecrawl_search` and 
 
 Research as `references/research.md` describes, for the type of outreach. Most cycles are about what the company wants to say, so start from the company's own news and the coverage of the topic, and run the short risk scan before anything is pitched. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Read each article into `WORKDIR/pages/` and run `extract_meta.py` on it so the author and date come from the page. Use Firecrawl where it is connected, and otherwise the fallback order in `references/tools.md` (direct fetch, then the user's browser, then a web fetch summary whose byline is always marked to confirm).
 
-Then, as `references/research.md` steps 5 to 9 set out for the type, record the peer check (a fact with `"kind": "peer_check"`), the public moments ahead (`tracker.py add WORKDIR hooks`), three or four key messages each proved by facts (`add WORKDIR messages`), the spokesperson's standing (a fact with `"kind": "standing"`), and any voices from inside the story that the client can offer (`add WORKDIR voices`, with consent and vetting). Tag coverage likely to become a media query with `query_risk`.
+Then, as `references/research.md` steps 5 to 9 set out for the type, record the peer check (a fact with `"kind": "peer_check"`), the public moments ahead (`tracker.py add WORKDIR hooks`), three or four key messages each proved by facts (`add WORKDIR messages`), the spokesperson's standing (a fact with `"kind": "standing"`), and any voices from inside the story that the client can offer (`add WORKDIR voices`, with consent and vetting). Tag coverage likely to become a media query with `query_risk`. For a cycle across several markets, init with `--markets SG,MY,ID` and give each target its `market`. Record two or three likely news scenarios with prepared lines, so a later reactive run starts from a template.
 
 If coverage reports an incident still under review, or leadership is changing, set `open_issue` true, a holding line drawn only from what the company or the outlets have said with the current status left as a placeholder, and `issue_protocol` with the one media contact, what is paused and the line (`references/compliance.md`). Record positioning differences and anything unclear as client questions.
 
@@ -65,7 +65,7 @@ Ask the user to pick two or three with AskUserQuestion, then `tracker.py pick WO
 
 For each picked angle, find journalists and then creators and industry voices as `references/research.md` sets out. Every target needs a named person, the outlet, the beat confirmed from at least two pieces or an author page, one recent relevant piece with title, date and link, whether the byline was confirmed on the page, the language, the angle, the mode (proactive, reactive or monitor), a fit score and reason, an audience score and reason, the contact source, and its format, tier and what it is offered. Add each with `tracker.py add WORKDIR targets`.
 
-Cover the formats and tiers the story needs: trade and vertical titles for a specialist audience, broadcast, radio and Chinese-language desks for the general public, and two or three reporters to pre-brief before an announcement. One exclusive per angle at most; `tracker.py check` refuses two.
+Cover the formats and tiers the story needs: trade and vertical titles for a specialist audience, broadcast, radio and Chinese-language desks for the general public, and two or three reporters to pre-brief before an announcement. One exclusive per angle at most; `tracker.py check` refuses two. For several spokespeople, give each topic one owner.
 
 A reporter who covered an open issue is reactive. A target whose angle depends on a leadership decision is monitor. Creators for regulated products follow `references/compliance.md`, and the compliance position is added as a client question.
 
@@ -87,7 +87,7 @@ It computes recency from the piece's date and language from the market, combines
 
 Read `references/pitch-writing.md` in full. For each of the top proactive targets (five by default), and for the top creator, choose the variant for the type of outreach (spokesperson, human story, corporate news, data, launch and review, event invitation, reactive, feature or creator note), write the two sentences (the story, and the assumption it overturns and for whom), then draft. A reporter whose recent piece is the peg gets the reactive commentary variant. Draft a Chinese pitch for each target that publishes in Chinese, written for the outlet. Draft the resolution statement outline for reactive targets, not a feature pitch.
 
-Lead each pitch on the concrete thing the desk will headline and place the frame inside it. Match the offer to the format. Offer a voice only once their consent is yes and the client has vetted them, and list their id in the pitch's `voices`. Every figure and claim must already be in the tracker facts, and a claim of first, only or ahead of peers needs the peer check. Unconfirmed mechanisms, dates, names and positioning go in [square brackets] marked for client confirmation and are added to the client questions. Record each pitch with its subject, body (paragraphs separated by blank lines), language, and a one-line `why` (`tracker.py add WORKDIR pitches`).
+Lead each pitch on the concrete thing the desk will headline and place the frame inside it. For opinion pages and trade titles, use the byline and op-ed variant; for a person telling their own story, the first-person column. Any pitch not in English needs a native speaker's check, recorded as `native_checked`, before approval. Match the offer to the format. Offer a voice only once their consent is yes and the client has vetted them, and list their id in the pitch's `voices`. Every figure and claim must already be in the tracker facts, and a claim of first, only or ahead of peers needs the peer check. Unconfirmed mechanisms, dates, names and positioning go in [square brackets] marked for client confirmation and are added to the client questions. Record each pitch with its subject, body (paragraphs separated by blank lines), language, and a one-line `why` (`tracker.py add WORKDIR pitches`).
 
 Then check your own drafts in this order. The story pass, where each pitch has an antagonist, a mechanism, a restated story before the ask, and passes the list test. The message pass, where every claim is in the facts and nothing claims more than the source. The line pass, run with the script.
 
@@ -105,21 +105,25 @@ python3 SCRIPTS/tracker.py check WORKDIR && python3 SCRIPTS/build_pack.py WORKDI
 
 This writes `tracker.xlsx` (ranked targets with scores, formats and offers visible, coverage, angles, facts, key messages, voices, public moments, pitches, client questions), `pitches.docx` (each pitch with its target and source, the holding line, placeholders highlighted yellow, draft marking and page numbers) and `plan.md` (the plan in the order of the sample deck). Send the user `tracker.xlsx` and `pitches.docx` with SendUserFile. If the user wants a deck or a shared doc, build it from `plan.md` in the artifact type they ask for.
 
+When an interview is agreed, set the interview details and likely questions on the target and build the spokesperson's briefing book with `python3 SCRIPTS/briefing.py WORKDIR --target T1`.
+
 Tell the user, briefly, the open issue and its holding line, the client questions, every byline still to confirm, and that the Chinese needs a native speaker's check. Stop here. Steps 6 and 7 are the person's.
 
 ## Step 7. Only after the user approves named pitches
 
 Create one Gmail draft per approved pitch, addressed from the client's media list, with `create_draft`. Never send. Update each pitch's status to approved or sent in the tracker as the user confirms. If the user asks, set up a monthly scheduled task that reruns steps 1 to 5 into a new workdir and leaves drafts for review, and a Zapier workflow that logs replies to the tracker. Replies and coverage from this cycle become facts and coverage in the next.
 
-After an event or a briefing, record each attendee's interest and the follow-up planned, and give the client a recap the next day. Broadcast pieces can slip by weeks; keep following up until they air or the producer drops them, and log each follow-up.
+Log every follow-up with `tracker.py follow WORKDIR P1 --note "..." --next YYYY-MM-DD` and check `tracker.py due WORKDIR` at the start of each session. Broadcast slots can slip by months; keep following up until the piece runs or the producer drops it.
 
-Once coverage runs, read each piece and record it (`tracker.py add WORKDIR results`, with the key messages it carried, its format and language, and what it led on), then run the evaluation.
+When a reporter asks a question, record it (`tracker.py add WORKDIR queries` with outlet, reporter, asked, deadline and status), draft the response as `references/pitch-writing.md` sets out, and build the approver's briefing with `python3 SCRIPTS/briefing.py WORKDIR --query Q1`. After any interview, run the fact check in `references/compliance.md` and log what was corrected.
+
+After an event or a briefing, record each attendee's interest and the follow-up planned, and give the client a recap the next day. Once coverage runs, read each piece and record it (`tracker.py add WORKDIR results`, with the key messages it carried, its format and language, and what it led on), then run the evaluation.
 
 ```bash
 python3 SCRIPTS/evaluate.py WORKDIR
 ```
 
-It reports pieces by language, format and tier, tone, message pull-through, which pitched targets ran, and what desks led on. Messages under 30% pull-through and desks that led on something other than the pitch shape the next cycle's angles.
+Record what changed because of the coverage as outcomes (a client decision, follow-on work, a policy or peer reference, with a source). The evaluation reports pieces by language, format and tier, tone, message pull-through, outcomes, which pitched targets ran, open follow-ups, and what desks led on. Messages under 30% pull-through and desks that led on something other than the pitch shape the next cycle's angles.
 
 ## Reactive runs
 

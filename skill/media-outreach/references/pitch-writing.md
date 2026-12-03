@@ -39,8 +39,8 @@ Pick by the type of outreach and what the target has just written.
 
 | Type | Usual variant |
 |---|---|
-| spokesperson | Spokesperson pitch, or reactive commentary pitch when the reporter's recent piece is the peg |
-| human | Human story pitch |
+| spokesperson | Spokesperson pitch, reactive commentary pitch when the reporter's recent piece is the peg, or byline and op-ed pitch |
+| human | Human story pitch, or first-person column |
 | corporate | Corporate news pitch, or feature pitch for a profile |
 | launch | Launch and review pitch |
 | data | Data pitch, or background pitch for a columnist |
@@ -62,6 +62,14 @@ For placing an expert on a story angle a desk is already covering or will cover.
 ## Human story pitch
 
 For a person whose experience carries the story. Open on the person's situation in one or two sentences, described without private details and without their name until the reporter agrees. Then what their experience shows that the numbers alone do not, and the evidence or programme behind it. State what the person has agreed to (named or pseudonym, photographed, on camera) and that consent and details will be confirmed again at the fact check. Offer the company's spokesperson as context, not as the lead. Feature, lifestyle and broadcast desks are the usual home.
+
+## Byline and op-ed pitch
+
+For an article written under the spokesperson's name, in an opinion section or a trade title. Pitch the argument, not the topic. One line on the argument and the assumption it overturns, one on why this author can make it (their standing), three to five lines on how the piece will run (the evidence, the example, the turn), the length the outlet takes, and when it can be filed. Opinion editors want a piece no one else has; offer it to one outlet at a time and say so. Trade titles want the practitioner's detail, not the company's view of itself. The named author approves every word before it is filed.
+
+## First-person column
+
+For a person telling their own experience in their own name or a pseudonym. Pitch the person's account and why it matters now in three or four lines, and say what they have agreed to. The column is the person's: they approve every edit and every query the editor raises, quickly, and any change in timing (an embargo, an award, a court date) is agreed with the outlet, not imposed. The company appears only where the person chooses to mention it.
 
 ## Corporate news pitch
 
@@ -124,9 +132,17 @@ Name the format the target works in and offer what it needs. A broadcast or radi
 
 Open on what the reporter has already reported, then give the development in one line, then the peer check if it supplies the news point, stated no more strongly than it found ("of three insurers checked, none had announced similar cover"). Name who will take follow-up questions and the detail they can answer. Keep it under 200 words and send within the hours the story is live. Response lines to an inbound query are drafted for the client's approval, answer only what was asked, and state eligibility, dates and amounts exactly as the client confirmed them.
 
+## Response to a media query
+
+Answer only what was asked, by the deadline, in plain facts the client has confirmed. Lead with the direct answer, then the fact that supports it, then anything the reporter needs to report both sides fairly. Say plainly what cannot be shared and, where possible, why (customer privacy, an ongoing review). Name who the answer is attributed to. A definition the reporter questions (how a figure was calculated, what a term covers) is answered with the method, not a restatement. The client approves the response before it goes; `briefing.py --query` builds the briefing for the approver.
+
 ## Declining
 
 When the client decides not to take part, tell the reporter plainly and promptly, without inventing a reason. "Thank you for asking. [Company] will not be commenting on this story." A plain no keeps the relationship; silence or a vague maybe does not.
+
+## Other languages
+
+Any pitch not in English is written for the outlet in that language and checked by a native speaker before it is approved. Record `native_checked` true on the pitch once that check is done; `tracker.py check` refuses an approved or sent pitch without it. The key messages stay fixed across languages; the emphasis and the examples change by market.
 
 ## Chinese pitches
 

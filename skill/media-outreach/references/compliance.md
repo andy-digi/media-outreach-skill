@@ -18,6 +18,14 @@ When the company has an open incident (a breach, an outage, a regulatory action,
 
 Customers, users, staff, patients and beneficiaries are approached only through the client, never directly and never through private channels. Before a voice is offered to any reporter, record their consent, the formats they agreed to (named, pseudonym, photographed, on camera), and the client's vetting. Health, financial and family details belong to the person. Check every detail and any pseudonym again at the reporter's fact check. A person who is protected well is what makes the next person willing to speak.
 
+## Bylines and columns
+
+A byline carries the named author's view and the named author approves every word. Offer an opinion piece to one outlet at a time. A first-person column belongs to the person writing it; their consent covers the piece, each edit and its timing.
+
+## The fact check
+
+After an interview, check every quote, name, title, figure, date and pseudonym the reporter sends back against the tracker facts and the person concerned, reply within the reporter's deadline, and log what was corrected. A factual error caught at the fact check is a result; one missed reaches readers.
+
 ## Exclusives, embargoes and equal access
 
 An exclusive goes to one outlet per angle, and is offered before any other pitch on that angle. Tier one titles in the same category get an equal first look at the same time. Embargoed material states the embargo in the first line, and a reporter who breaks one is recorded in the tracker.

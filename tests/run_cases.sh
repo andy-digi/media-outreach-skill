@@ -49,4 +49,44 @@ for sec in facts coverage angles messages voices hooks targets pitches; do pytho
 python3 $S/tracker.py check $W2
 python3 $S/brief.py $W2 | sed -n '3,9p;/## Risk scan/,/^$/p' | sed '/^$/d' | head -12
 python3 $S/lint_copy.py --workdir $W2
+echo "== 10. refinements from the second case-study pass, on the planned cycle"
+python3 $S/tracker.py add $W2 facts --json '{"text":"The Head of Research has spoken on hiring data in 2026.","source":"https://example-news.sg/2026/06/02/hiring","date":"2026-06-02","kind":"standing","person":"Head of Research","topics":["Return to work"]}' >/dev/null
+python3 -c "
+import json,sys; p='$W2/outreach.json'; d=json.load(open(p))
+for f in d['facts']:
+    if f.get('kind')=='standing' and 'person' not in f: f['person']='Head of Programmes'; f['topics']=['Return to work']
+json.dump(d,open(p,'w'),ensure_ascii=False)"
+python3 $S/tracker.py add $W2 hooks --json '{"name":"A large employer announces layoffs","date":"2027-02-01","relevance":"Reporters will ask how returning staff are protected","source":"scenario","kind":"scenario"}' >/dev/null
+python3 $S/tracker.py add $W2 targets --json '{"type":"journalist","name":"Example Reporter E","outlet":"Example Harian","beat":"Workplace","language":"id","market":"ID","format":"online","tier":"regional","offer":["interview"],"recent_piece":{"title":"Kembali bekerja setelah sakit","url":"https://example-harian.id/2026/11/20/kembali-bekerja","date":"2026-11-20"},"byline_confirmed":true,"angle":"A1","mode":"proactive","fit":4,"fit_reason":"Wrote on returning to work","audience":3,"audience_reason":"Indonesian workplace readers","contact_source":"published desk"}' >/dev/null
+python3 $S/tracker.py add $W2 pitches --json '{"target_id":"T2","language":"id","subject":"Bulan pertama kembali bekerja","body":"Yth. [nama],\n\nIsi pitch.\n\nSam","status":"sent"}' >/dev/null
+python3 $S/tracker.py add $W2 queries --json '{"outlet":"The Straits Times","reporter":"Example Reporter D","asked":"How many participants stayed in their jobs after six months?","deadline":"2026-12-04T17:00","status":"approved","can_confirm":["120 people supported since January"],"cannot_share":["Individual outcomes, to protect participants"],"response":"Example Foundation has supported 120 people since January. It does not publish individual outcomes."}' >/dev/null
+echo "-- expect four refusals: shared topic, scenario with no line, Indonesian pitch with no native check, approved query with no approver"
+python3 $S/tracker.py check $W2 | grep -E "claimed by|scenario|native_checked|approver"
+python3 -c "
+import json; p='$W2/outreach.json'; d=json.load(open(p))
+for f in d['facts']:
+    if f.get('person')=='Head of Research': f['topics']=['Hiring data']
+for h in d['hooks']:
+    if h.get('kind')=='scenario': h['prepared_line']='[Line agreed with the client on protecting returning staff]'
+for p_ in d['pitches']:
+    if p_['language']=='id': p_['native_checked']=True
+for q in d['queries']: q['approver']='Head of Communications'
+for t in d['targets']:
+    if t['id']=='T1':
+        t['interview']={'date':'2026-12-10 15:00','format':'print interview','spokesperson':'Head of Programmes','location':'Example Foundation office'}
+        t['likely_questions']=[{'q':'How many people stay in work after a year?','answer':'[Not published. Offer the 120 supported and the first-month finding.]','fact_ids':['F1','F2']}]
+        t['reporter_notes']='Her piece argues employers want to help but lack a playbook.'
+d['languages']=['en','id']
+d['outcomes']=[{'date':'2027-01-20','what':'The programme was cited in a consultation response','source':'https://www.example.gov.sg/consultation/response'}]
+d['results']=[{'target_id':'T1','outlet':'The Straits Times','url':'https://www.straitstimes.com/example/first-month','date':'2026-12-15','language':'en','format':'print','tier':'tier1','tone':'positive','messages_carried':['M1'],'amplified_by':'reporter on LinkedIn'}]
+json.dump(d,open(p,'w'),ensure_ascii=False)"
+echo "-- after fixes, expect a pass"
+python3 $S/tracker.py check $W2
+python3 $S/score.py $W2 | tail -2
+python3 $S/tracker.py follow $W2 P1 --note "Reporter asked for the participant's photograph" --next 2026-12-05 >/dev/null
+echo "-- due by 5 December (expect the query deadline and the follow-up)"
+python3 $S/tracker.py due $W2 --date 2026-12-05
+python3 $S/briefing.py $W2 --target T1
+python3 $S/briefing.py $W2 --query Q1
+python3 $S/evaluate.py $W2 | sed -n '/## Outcomes/,/## For/p' | sed '/^$/d'
 echo "WORKDIR=$W"

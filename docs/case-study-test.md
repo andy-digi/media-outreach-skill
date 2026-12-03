@@ -31,3 +31,25 @@ It records each target's format, tier and what is offered (interview, exclusive,
 It keeps key messages and, after coverage runs, measures how much of it carried each message, by language and format.
 
 It lists public moments ahead (budgets, consultations, awareness days, industry events) so asks can be tied to a public decision.
+
+## Second pass, after the skill was widened to every type of outreach
+
+The same thirteen campaigns were run again on 3 December 2026, each classified by type and traced through the current steps, pitch variants and checks. Clients are described by type only.
+
+| # | Case, by type | Outreach type | Still missing after the first pass | Change made |
+|---|---|---|---|---|
+| 1 | Device maker launching across APAC and EMEA | launch, corporate | One market only. No way to hold targets in several markets with emphasis set per market | Targets carry their own market, scoring reads each target's market, messages carry per-market emphasis |
+| 2 | Enterprise firm with eleven spokespeople | spokesperson | One spokesperson at a time. No way to give each person topics that do not overlap, and no byline workflow for trade titles | Standing recorded per person with a topic owner check, and a byline and op-ed variant |
+| 3 | Fintech survey turned into a broadcast and print story | data, human | A broadcast slot slipped three months and was kept alive by follow-up. A survey definition was queried by the reporter. Neither had a place in the skill | Follow-up log with due dates, and media query handling with a briefing |
+| 4 | App platform rebuilt in sector titles | spokesperson, corporate | Twenty-five thought leadership pieces came from bylines and panels, which had no variant | Byline and op-ed variant |
+| 5 | Premium device launch | launch | Covered after the first pass | None |
+| 6 | Phone launch moved online | launch, event | Journalists' own social posts counted in the results, but results had no field for them | Results record social amplification |
+| 7 | Four-language lead generation | (paid, outside media outreach) | Languages beyond English and Chinese had no native-check rule tied to the tracker | Any non-English pitch needs a native check recorded before approval |
+| 8 | Security congress | event | Briefing books for specialist speakers and a two-hour broadcast turnaround had no output | Briefing book script, query handling with deadlines |
+| 9 | New arts non profit | corporate, human, event | An interview ran from a briefing book and a factual error was caught at the fact check | Briefing book, and a fact check log before publication |
+| 10 | Health charity advocacy | human, data, spokesperson | A first-person column by a survivor, with publication moved to fit an embargo, had no variant | First-person column variant, with consent and the author's sign-off |
+| 11 | Insurer's news brief | (insight, feeds angles) | Prepared lines for likely news events were the stated next step | Scenario prep, with prepared lines recorded as hooks |
+| 12 | Insurer's reactive cover | reactive | A peer check and a spokesperson line prepared in advance were the stated next step | Scenario prep |
+| 13 | Insurer's complaint and leadership change | issue | A media query briefing (what was said, what the policy covers, what can be confirmed) had no output | Media query briefing from the briefing script |
+
+Results across the cases were reported as outputs, outtakes and outcomes. The skill measured the first two; it now records outcomes (a client decision, follow-on work, a policy reference) beside them.

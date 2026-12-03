@@ -5,7 +5,9 @@ Usage
   tracker.py init  WORKDIR --company NAME --situation TEXT [--languages en,zh] [--market SG] [--mode planned|reactive]
                                                        [--type spokesperson,human,corporate,launch,data,event,reactive,issue]
   tracker.py add   WORKDIR SECTION --json '{...}'      (SECTION: facts, coverage, angles, targets, pitches,
-                                                        messages, voices, hooks, results)
+                                                        messages, voices, hooks, results, queries)
+  tracker.py follow WORKDIR ID --note TEXT [--next YYYY-MM-DD]   (logs a follow-up on a pitch P# or query Q#)
+  tracker.py due   WORKDIR [--date YYYY-MM-DD]   (follow-ups and query deadlines due by the date)
   tracker.py add   WORKDIR SECTION --file items.json   (a list of objects)
   tracker.py set   WORKDIR KEY --json VALUE            (top level keys, e.g. holding_line, open_issue)
   tracker.py pick  WORKDIR A1 A2                       (marks angles as picked by a person)
@@ -28,6 +30,7 @@ SECTIONS = {
     "voices": ("V", lambda r: (r.get("name", "").strip().lower(), r.get("story", "").strip().lower()[:60])),
     "hooks": ("H", lambda r: (r.get("name", "").strip().lower(), r.get("date", ""))),
     "results": ("R", lambda r: (norm_url(r.get("url", "")),)),
+    "queries": ("Q", lambda r: (r.get("outlet", "").strip().lower(), r.get("asked", "").strip().lower()[:80])),
 }
 REQUIRED = {
     "facts": ["text", "source"],
@@ -39,7 +42,9 @@ REQUIRED = {
     "voices": ["name", "story", "consent", "source"],
     "hooks": ["name", "date", "relevance", "source"],
     "results": ["outlet", "url", "date", "language", "format"],
+    "queries": ["outlet", "reporter", "asked", "deadline", "status"],
 }
+QUERY_STATUS = {"open", "drafted", "approved", "answered", "declined"}
 FORMATS = {"print", "online", "tv", "radio", "podcast", "newsletter", "video", "social"}
 TIERS = {"tier1", "trade", "vertical", "regional", "community"}
 OFFERS = {"interview", "exclusive", "data", "voice", "review_unit", "event_access", "byline", "briefing", "statement"}
@@ -143,6 +148,27 @@ def problems(data):
     for ang, ids in excl.items():
         if len(ids) > 1:
             out.append(f"angle {ang}: exclusive offered to {', '.join(ids)}. An exclusive goes to one outlet per angle")
+    for q in data.get("queries", []):
+        if q.get("status") not in QUERY_STATUS:
+            out.append(f"queries {q['id']}: status must be one of {sorted(QUERY_STATUS)}")
+        if q.get("status") in ("approved", "answered") and not q.get("approver"):
+            out.append(f"queries {q['id']}: an answered query needs the client approver recorded")
+    for p in data.get("pitches", []):
+        if p.get("language", "en") != "en" and p.get("status") in ("approved", "sent") and not p.get("native_checked"):
+            out.append(f"pitches {p['id']}: a pitch in '{p.get('language')}' needs native_checked true before it is approved or sent")
+        if data.get("languages") and p.get("language", "en") not in data["languages"]:
+            out.append(f"pitches {p['id']}: language '{p.get('language')}' is not one the client pitches in ({', '.join(data['languages'])}). Confirm with the client and add it")
+    owners = {}
+    for f in data.get("facts", []):
+        if f.get("kind") == "standing":
+            for topic in f.get("topics", []):
+                owners.setdefault(topic.strip().lower(), set()).add(f.get("person", "?"))
+    for topic, people in owners.items():
+        if len(people) > 1:
+            out.append(f"topic '{topic}' is claimed by {', '.join(sorted(people))}. Give each topic one spokesperson so their voices do not overlap")
+    for h in data.get("hooks", []):
+        if h.get("kind") == "scenario" and not h.get("prepared_line"):
+            out.append(f"hooks {h['id']}: a scenario needs a prepared_line agreed with the client")
     voices = {v["id"]: v for v in data.get("voices", [])}
     for v in voices.values():
         if v.get("consent") not in CONSENT:
@@ -188,11 +214,15 @@ def main():
     p.add_argument("--situation", required=True); p.add_argument("--languages", default="en")
     p.add_argument("--market", default="SG"); p.add_argument("--run-date", default=dt.date.today().isoformat())
     p.add_argument("--mode", choices=["planned", "reactive"], default="planned")
+    p.add_argument("--markets", default="", help="comma list of all markets in the cycle, e.g. SG,MY,ID")
     p.add_argument("--type", default="", help="comma list: " + ", ".join(sorted(TYPES_OUTREACH)))
     p = sub.add_parser("add"); p.add_argument("workdir"); p.add_argument("section", choices=SECTIONS)
     g = p.add_mutually_exclusive_group(required=True); g.add_argument("--json"); g.add_argument("--file")
     p = sub.add_parser("set"); p.add_argument("workdir"); p.add_argument("key"); p.add_argument("--json", required=True)
     p = sub.add_parser("pick"); p.add_argument("workdir"); p.add_argument("ids", nargs="+")
+    p = sub.add_parser("follow"); p.add_argument("workdir"); p.add_argument("rid")
+    p.add_argument("--note", required=True); p.add_argument("--next", default="")
+    p = sub.add_parser("due"); p.add_argument("workdir"); p.add_argument("--date", default=dt.date.today().isoformat())
     p = sub.add_parser("check"); p.add_argument("workdir")
     p = sub.add_parser("show"); p.add_argument("workdir"); p.add_argument("section", nargs="?")
     a = ap.parse_args()
@@ -207,6 +237,7 @@ def main():
                          "types": [x.strip() for x in a.type.split(",") if x.strip()], "open_issue": False, "holding_line": "",
                          "issue_protocol": {}, "facts": [], "coverage": [], "angles": [], "targets": [],
                          "pitches": [], "messages": [], "voices": [], "hooks": [], "results": [],
+                         "queries": [], "outcomes": [], "markets": [x.strip() for x in a.markets.split(",") if x.strip()] or [a.market],
                          "client_questions": []})
         print(f"Created {path(a.workdir)}")
         return
@@ -225,6 +256,25 @@ def main():
         for ang in data.get("angles", []):
             ang["picked"] = ang["id"] in ids
         save(a.workdir, data); print("picked " + ", ".join(sorted(ids)))
+    elif a.cmd == "follow":
+        sec = "pitches" if a.rid.startswith("P") else "queries" if a.rid.startswith("Q") else None
+        rec = next((r for r in data.get(sec or "", []) if r["id"] == a.rid), None)
+        if not rec:
+            sys.exit(f"{a.rid} is not a pitch or query in the tracker")
+        rec.setdefault("followups", []).append({"date": dt.date.today().isoformat(), "note": a.note})
+        rec["next_followup"] = a.next
+        save(a.workdir, data); print(f"logged follow-up on {a.rid}" + (f", next {a.next}" if a.next else ", no further follow-up set"))
+    elif a.cmd == "due":
+        by = a.date; rows = []
+        for p in data.get("pitches", []):
+            if p.get("next_followup") and p["next_followup"] <= by:
+                rows.append((p["next_followup"], f"{p['id']} follow-up on pitch to {p.get('target_id')}. Last: {(p.get('followups') or [{}])[-1].get('note', 'none')}"))
+        for q in data.get("queries", []):
+            if q.get("status") in ("open", "drafted", "approved") and q.get("deadline", "9999") <= by + "T23:59":
+                rows.append((q["deadline"], f"{q['id']} query from {q.get('reporter')}, {q.get('outlet')}, status {q.get('status')}"))
+            if q.get("next_followup") and q["next_followup"] <= by:
+                rows.append((q["next_followup"], f"{q['id']} follow-up on query from {q.get('outlet')}"))
+        print("\n".join(f"{d}  {t}" for d, t in sorted(rows)) or f"Nothing due by {by}.")
     elif a.cmd == "check":
         pr = problems(data)
         print("\n".join(pr) if pr else "Tracker passes all checks.")

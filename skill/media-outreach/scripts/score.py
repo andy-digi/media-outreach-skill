@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load, save  # noqa: E402
 
 W = {"fit": 0.40, "recency": 0.25, "audience": 0.20, "language": 0.15}
-MAIN_LANG = {"SG": "en", "MY": "en", "HK": "zh", "TW": "zh", "CN": "zh", "ID": "id", "TH": "th", "VN": "vi", "JP": "ja", "KR": "ko", "PH": "en"}
+MAIN_LANG = {"AU": "en", "UK": "en", "GB": "en", "US": "en", "IN": "en", "SG": "en", "MY": "en", "HK": "zh", "TW": "zh", "CN": "zh", "ID": "id", "TH": "th", "VN": "vi", "JP": "ja", "KR": "ko", "PH": "en"}
 
 
 def recency(date, run):
@@ -56,7 +56,7 @@ def run(data):
                 missing.append(f"{t['id']} {t.get('name')}: {k} must be a number 1 to 5, with {k}_reason")
         r, days = recency((t.get("recent_piece") or {}).get("date"), run_date)
         t["recency"], t["recency_days"] = r, days
-        t["language_score"] = language(t.get("language", "en"), pitch_langs, main)
+        t["language_score"] = language(t.get("language", "en"), pitch_langs, MAIN_LANG.get(t.get("market") or data.get("market", "SG"), "en"))
     if missing:
         return missing
     for t in data["targets"]:

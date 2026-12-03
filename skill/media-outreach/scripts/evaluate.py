@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Step 7. Evaluate the cycle once coverage has run.
 
-Reads the coverage recorded in the tracker's results section and reports it in three layers.
+Reads the coverage recorded in the tracker's results section and reports it in layers.
   Outputs   pieces, by language, format and tier, and how fast they followed the pitch
   Outtakes  tone, and message pull-through, the share of pieces that carried each key message
-  Hit rate  which pitched targets ran, which did not, and which pieces came unpitched
+  Outcomes  what changed because of the coverage, as recorded in the tracker's outcomes
+  Hit rate  which pitched targets ran, which did not, which pieces came unpitched, and
+            which pitches still have a follow-up open
 Writes evaluation.md in the workdir and prints it. Messages with low pull-through and desks
 that did not run are listed for the next cycle's angles.
 
@@ -71,12 +73,19 @@ def build(data):
     else:
         low = []
         L += ["No key messages recorded, so pull-through cannot be measured. Set them before the next cycle."]
+    amp = [r for r in res if r.get("amplified_by")]
+    if amp:
+        L += [f"Pieces shared by the reporter or outlet on their own social channels. {len(amp)} of {n}."]
     voices = [r for r in res if r.get("voice_used")]
     if voices:
         L += [f"Pieces that used a voice from the story. {len(voices)} of {n}."]
     led = [r for r in res if r.get("headline_led_on")]
     if led:
         L += ["", "What desks led on", ""] + [f"{r['outlet']}. {r['headline_led_on']}" for r in led]
+    outs = data.get("outcomes", [])
+    L += ["", "## Outcomes", ""]
+    L += [f"{o.get('date', '')} {o.get('what', o) if isinstance(o, dict) else o}".strip() + (f" Source {o.get('source')}" if isinstance(o, dict) and o.get("source") else "") for o in outs] \
+        or ["None recorded. Record what changed because of the coverage (a client decision, follow-on work, a policy or peer reference), with its source."]
     pitched = {p["target_id"] for p in pitches if p.get("status") in ("sent", "approved") or p.get("sent_date")}
     ran = {r.get("target_id") for r in res if r.get("target_id")}
     L += ["", "## Hit rate", ""]
@@ -85,6 +94,9 @@ def build(data):
         miss = [targets[t] for t in pitched - ran if t in targets]
         if miss:
             L += ["Did not run. " + "; ".join(f"{t['name']}, {t['outlet']}" for t in miss) + "."]
+    open_f = [p for p in pitches if p.get("next_followup") and p.get("target_id") not in ran]
+    if open_f:
+        L += ["Follow-ups still open. " + "; ".join(f"{p['id']} next {p['next_followup']}" for p in open_f) + "."]
     unpitched = [r for r in res if not r.get("target_id") or r.get("target_id") not in pitched]
     if unpitched:
         L += [f"Unpitched or pick-up pieces. {len(unpitched)}."]
