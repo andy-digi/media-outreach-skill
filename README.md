@@ -1,34 +1,163 @@
 # media-outreach-skill
 
-A Claude skill for any media and creator outreach, from spokesperson commentary, human stories and corporate news to launches, data stories, events, reactive work and issues. It runs one outreach cycle for a company, from story angles to a ranked list of reporters and creators to pitches in English and Chinese, and leaves everything in a tracker for a person to check before anything is sent.
+A Claude skill that runs one media and creator outreach cycle for a company. You describe a situation or a story in a sentence or two. Claude researches where the company stands, proposes story angles for you to pick, finds named journalists and creators from their recent work, builds the case for pitching each one, drafts pitches in English and Chinese, and hands you a review pack. It never sends anything. A person picks the angles, checks the research and approves every pitch.
 
-## The method
+It covers any kind of outreach. Spokesperson commentary on a story a desk is already covering, human stories, corporate news, launches, data stories, events, reactive commentary on a running story, and outreach while an issue is open.
 
-`docs/workflow.md` sets out the seven steps, the tools behind each, and the guardrails.
+## What it does, step by step
 
-## The skill
+| Step | What Claude does | What you do |
+|---|---|---|
+| 1. Brief | Reads the company's own news and 90 days of coverage on the company and the topic, runs a risk scan, checks what named peers have announced, records the spokesperson's standing and the public moments in the next four months | Confirm what can be said |
+| 2. Angles | Proposes three story angles, each resting on at least two sourced facts, with the desk it suits and its timing | Pick the angles |
+| 3. Targets | Finds named journalists and creators who wrote on the topic recently, reads each article for the byline and date, and builds a five-part case for each (their beat shown by two pieces, what their coverage keeps returning to, the live news story and the question it leaves open, the gap the pitch fills, and anything else that bears on it) | Check the list |
+| 4. Rank | Scores every target on fit, recency, audience and language, and holds the fit score at 3 until the case is complete | Challenge any ranking |
+| 5. Draft | Writes a pitch per top target in the variant that suits the outreach, opening on the reporter's news story and interest, then runs line checks for banned words, punctuation, British spelling and any figure not in the facts | Edit |
+| 6. Approve | Builds the review pack, and Gmail drafts if you ask | Approve and send yourself |
+| 7. Evaluate | After coverage runs, reports pieces by language, format and tier, tone, message pull-through, outcomes and which pitched targets ran | Decide the next cycle |
 
-`skill/media-outreach` is the skill. Share a situation or a story and it runs one outreach cycle. It researches where the company stands, proposes angles for a person to pick, finds and scores named journalists and creators from their recent work, drafts pitches in English and Chinese, and builds a review pack. It never sends anything.
+Every record lives in one tracker file per cycle. The tracker refuses a target without a sourced recent piece, a contact address that did not come from the client's media list, a media database or a published desk, an exclusive offered to two outlets, a person from the story offered without consent, a Chinese pitch marked approved before a native speaker has checked it, and a pitch while an issue is open without the holding line.
+
+## What you get
+
+For each cycle, in a work folder you name.
+
+| File | What it is |
+|---|---|
+| `brief.md` | The situation brief. The company's facts with sources, coverage newest first, the risk scan, the peer check, the spokesperson's standing, key messages and public moments |
+| `tracker.xlsx` | Ranked targets with every score visible and the full case for each, plus coverage, angles, facts, messages, voices, public moments, pitches and questions for the client |
+| `pitches.docx` | Every pitch with its target, the piece it responds to, why this reporter, the holding line where an issue is open, unconfirmed text highlighted yellow, a draft marking and page numbers |
+| `plan.md` | The outreach plan in reading order, which Claude can turn into a deck or a doc |
+| `briefing_T1.docx` | On request, an interview briefing book for the spokesperson on one reporter, or a media query briefing for the client's approver |
+| `evaluation.md` | After coverage, the results report |
+
+What it will not do. Send any email or message, guess a byline or a contact address, use a personal email found through enrichment tools, invent a figure, or pitch while an issue is open.
+
+## Prerequisites
+
+### A Claude plan with skills and code execution
+
+The skill runs Python scripts, so it needs code execution. Skills are available on the Free, Pro, Max, Team and Enterprise plans.
+
+| Plan | Where to turn it on |
+|---|---|
+| Free, Pro, Max | Settings, then Capabilities. Turn on Code execution and file creation (called Create and edit files in the newer settings layout) |
+| Team, Enterprise | An owner turns on Code execution and file creation and Skills in Organization settings, under Plugins and skills, in the Policy tab |
+
+### Python packages
+
+On claude.ai the code execution sandbox already has these. In Claude Code on your own machine, install them once.
+
+```bash
+python3 --version          # 3.9 or later
+pip install python-docx openpyxl requests
+```
+
+`python-docx` builds the Word files and `openpyxl` the spreadsheet. `requests` is optional; `fetch_page.py` falls back to the standard library without it.
+
+### A way to read the web
+
+The research needs search and page reading. The skill uses the first of these that is available, and says which it used.
+
+| Route | What it needs | Notes |
+|---|---|---|
+| Firecrawl (recommended) | The Firecrawl connector added to Claude | Best for bylines and dates, since it returns page metadata. Uses Firecrawl credits |
+| Web search and fetch | Claude's built-in web search | Works everywhere. Bylines read this way are always marked "to confirm" |
+| Direct fetch | Claude Code on your own machine | `fetch_page.py` reads the page itself and catches redirects |
+| Your browser | Claude in Chrome | For paywalled or blocked sites you can open yourself |
+| Firecrawl API | A `FIRECRAWL_API_KEY` environment variable | Only for scheduled or terminal runs where the connector is not available |
+
+### Optional connectors
+
+| Connector | Used for |
+|---|---|
+| Gmail | One draft per approved pitch, saved as a draft and never sent |
+| Google Sheets | A shared tracker, if you ask for one |
+| Zapier | Logging replies to the tracker, if you ask |
+| Scheduled tasks | A monthly rerun of steps 1 to 5 that leaves drafts for review |
+
+### From the client, before anything goes out
+
+The skill flags these as questions rather than guessing them. The client's media list or a media database for contact addresses, one named approver, the single media contact if an issue is open, confirmation of every figure, consent and vetting for any person from the story, and a native speaker to check Chinese pitches.
+
+## Installing
+
+### In Claude on the web, desktop or mobile
+
+1. Get the package. Either download `media-outreach.skill` from a Claude conversation, or build it from this repo.
+
+   ```bash
+   git clone https://github.com/andy-digi/media-outreach-skill.git
+   cd media-outreach-skill/skill
+   zip -r media-outreach.zip media-outreach -x '*/__pycache__/*'
+   ```
+
+   The repo is private, so cloning needs a GitHub account with access to it (sign in with `gh auth login` first, or download the zip from the repo page).
+
+   The zip must contain the `media-outreach` folder at its top level, with `SKILL.md` inside it. A `.skill` file is the same zip under another name; rename it to `.zip` if the upload asks for one.
+2. Check that code execution is on (see Prerequisites).
+3. Open Customize, then Skills.
+4. Click the plus button, then Create skill, then Upload a skill, and choose the zip.
+5. Make sure the skill's toggle is on.
+6. Add the Firecrawl connector if you have it, and any optional connectors you want.
+
+A skill you upload is private to your account. On a Team or Enterprise plan you can share it from Customize, then Skills, once an owner has turned sharing on.
+
+Skills turned on in your Claude account also load in Claude Code when you sign in with the same account.
+
+### In Claude Code only
+
+Copy the skill folder into your personal skills folder, so it loads in every project.
+
+```bash
+git clone https://github.com/andy-digi/media-outreach-skill.git
+mkdir -p ~/.claude/skills
+cp -R media-outreach-skill/skill/media-outreach ~/.claude/skills/
+pip install python-docx openpyxl requests
+```
+
+For one project only, copy it to `.claude/skills/media-outreach` inside that project instead. If the skills folder did not exist when Claude Code started, restart it. Run `/skills` to see it listed.
+
+### Updating
+
+Pull the repo and repeat the install. On claude.ai, delete the old skill from Customize, then Skills, and upload the new zip. In Claude Code, copy the folder over the old one.
+
+### Checking the install
+
+From the repo root, run the tests. They run every script on anonymised fixtures and need no network.
+
+```bash
+bash tests/run_cases.sh
+```
+
+## Using it
+
+Type `/media-outreach` or ask in plain words, and give the situation. For example.
+
+> Run media outreach for [company]. We want [spokesperson] quoted on [topic] in Singapore and Hong Kong, in English and Chinese, and we have [news] to announce next month.
+
+Claude starts a work folder, shows you the brief, and asks you to pick angles before it researches targets. Say "reactive" for a running story, which starts from the last 72 hours of coverage.
+
+## What is in this repo
+
+`docs/workflow.md` sets out the seven steps, the tools behind each, and the guardrails. `docs/case-study-test.md` records the test passes against past campaigns, described by type only, and a live end-to-end run, with what each changed in the skill.
 
 | File | What it does |
 |---|---|
 | `SKILL.md` | The seven steps and when each tool and script runs |
-| `references/research.md` | How to research the situation, the journalists, and the creators |
-| `references/pitch-writing.md` | The writing rules for pitches, creator notes, and holding lines |
-| `references/compliance.md` | Contacts, open issues, regulated products, and claims |
+| `references/research.md` | How to research the situation, the journalists and creators, and the case for each target |
+| `references/pitch-writing.md` | The writing rules for pitches, creator notes and holding lines |
+| `references/compliance.md` | Contacts, open issues, regulated products and claims |
 | `references/tools.md` | Every tool call the skill makes, with fallbacks |
 | `scripts/tracker.py` | The cycle's tracker, with checks that every record is complete and sourced |
-| `scripts/extract_meta.py` | Reads byline, date, and outlet from scraped pages, and refuses to guess |
+| `scripts/extract_meta.py` | Reads byline, date and outlet from scraped pages, flags redirected, syndicated and machine-translated pages, and refuses to guess |
 | `scripts/brief.py` | The situation brief from 90 days of coverage |
-| `scripts/score.py` | Scores and ranks targets on fit, recency, audience, and language |
+| `scripts/fit_case.py` | Checks and writes out the five-part case for each target |
+| `scripts/score.py` | Scores and ranks targets on fit, recency, audience and language |
 | `scripts/lint_copy.py` | Line checks on every draft, including figures that are not in the facts |
-| `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx`, and `plan.md` for review |
-| `scripts/briefing.py` | Interview briefing books for spokespeople, and media query briefings for the client's approver |
-| `scripts/evaluate.py` | Coverage results, message pull-through, outcomes, hit rate, open follow-ups, and what desks led on |
-| `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from the user's browser |
+| `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx` and `plan.md` for review |
+| `scripts/briefing.py` | Interview briefing books and media query briefings |
+| `scripts/evaluate.py` | Coverage results, message pull-through, outcomes, hit rate and open follow-ups |
+| `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from your browser |
 | `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
-| `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the tools are not connected |
-
-`tests/run_cases.sh` runs every script on anonymised fixtures, covering the tracker checks, a planned spokesperson and human story cycle, several markets and spokespeople, queries, follow-ups, briefing books, reactive mode, peer check, voices, exclusives, copy checks, the review pack, evaluation, and byline reading by every route. Run it from the repo root.
-
-`docs/case-study-test.md` records two test passes against thirteen past campaigns, described by type only, and what each changed in the skill.
+| `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the connector is not added |
