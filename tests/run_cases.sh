@@ -34,4 +34,11 @@ echo "== 6. score, pack and evaluation"
 python3 $S/score.py $W
 python3 $S/build_pack.py $W
 python3 $S/evaluate.py $W
+
+echo "== 7. byline reading (expect: two confirmed from metadata, one from page text, redirect and bylineless pages blank)"
+python3 $S/extract_meta.py tests/fixtures/pages/* | python3 -c "import json,sys;[print(r['file'].split('/')[-1],'|',r['author'] or '(blank)','|',r['date'] or '(blank)','|','confirmed' if r['byline_confirmed'] else 'to confirm') for r in json.load(sys.stdin)]"
+echo "== 8. browser route (expect: snippet confirmed, redirect blank)"
+python3 $S/fetch_page.py --from-browser tests/fixtures/browser/snippet-output.json --requested https://example-news.sg/2025/05/08/ceo-qa --outdir $W/pages >/dev/null
+python3 $S/fetch_page.py --from-browser tests/fixtures/browser/redirected.json --requested https://example-news.sg/the-story-asked-for --outdir $W/pages >/dev/null
+python3 $S/extract_meta.py $W/pages/*.json | python3 -c "import json,sys;[print(r['url'][-30:],'|',r['author'] or '(blank)','|','confirmed' if r['byline_confirmed'] else 'to confirm') for r in json.load(sys.stdin)]"
 echo "WORKDIR=$W"

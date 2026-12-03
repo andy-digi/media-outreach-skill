@@ -1,6 +1,6 @@
 # The outreach workflow
 
-This is the method the skill will follow. It came from a working sample built for the sample company in December 2026 (see `samples/the sample company`). Each cycle runs monthly. AI does the research and first drafts, and a person makes every call that carries risk.
+This is the method the skill follows. It came from a working outreach sample built in December 2026. Each cycle runs monthly. AI does the research and first drafts, and a person makes every call that carries risk.
 
 ## The seven steps
 
