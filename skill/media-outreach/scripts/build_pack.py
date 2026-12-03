@@ -193,8 +193,14 @@ def plan(data):
     unconfirmed = [t for t in data.get("targets", []) if not t.get("byline_confirmed")]
     L += ["", "## How it was checked", "",
           f"Each target was found through a recent piece, read on {d(data.get('run_date'))}. "
-          f"{len(data.get('targets', [])) - len(unconfirmed)} bylines were confirmed on the page and {len(unconfirmed)} are marked to confirm.",
-          "", "## What the client confirms before anything goes out", ""]
+          f"{len(data.get('targets', [])) - len(unconfirmed)} of {len(data.get('targets', []))} bylines were confirmed on the page; the rest are marked to confirm.",
+          ""]
+    covered = {t.get("language", "en") for t in data.get("targets", [])}
+    gaps = [l for l in data.get("languages", []) if l not in covered]
+    if gaps and data.get("targets"):
+        L += [f"No target writes in {', '.join(gaps)}, although the client pitches in it. "
+              "Find one through the client's media list or a media database before drafting in that language.", ""]
+    L += ["## What the client confirms before anything goes out", ""]
     L += [f"{i}. {q}" for i, q in enumerate(data.get("client_questions", []), 1)]
     L += ["", "## Sources", ""]
     seen = set()

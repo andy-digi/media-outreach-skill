@@ -119,6 +119,10 @@ def lint(text, facts_text="", label="text", has_peer_check=None):
             issues.append(("MUST", f"negative parallelism in '{m.group(0)[:70]}'. State the claim directly"))
     for m in re.finditer(r"\b(\w+(?: \w+){0,3}), (\w+(?: \w+){0,3}) (and|or) (\w+)", body):
         before = body[max(0, m.start() - 2): m.start()]
+        # A comma that opens a relative or subordinate clause is not a list.
+        if re.match(r"(?:in |of |to |for |at |on |by )?(?:which|whom|whose|who|where|when|while|after|before|because|since|although|though|as|if)\b",
+                    m.group(2), re.I):
+            continue
         if not before.endswith(", ") and not re.search(r"\d", m.group(0)):
             issues.append(("SHOULD", f"possible missing Oxford comma in '{m.group(0)}'"))
     for us, uk in US_SPELL.items():

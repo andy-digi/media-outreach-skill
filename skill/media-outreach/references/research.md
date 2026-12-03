@@ -57,6 +57,7 @@ Search patterns that work.
 For every candidate, read the article page into `WORKDIR/pages/` by the first route in `references/tools.md` that works, and run `scripts/extract_meta.py` on it. Record from the page.
 - Name as printed in the byline, outlet, and the article's title, date and link.
 - Whether the byline was confirmed on the page (`byline_confirmed`). A redirected, paywalled or bylineless page is recorded as "byline to confirm", never guessed.
+- Whether the piece is a copy. `syndicated_from` names the first publisher of a syndicated piece; the reporter works for that desk, so record the outlet as the original one and pitch there. `machine_translated` marks a machine-translated edition (a Chinese edition of an English wire, for example); its byline belongs to the original reporter, so it is no evidence that a desk covers the topic in that language. Find a reporter who writes in the language before counting the outlet as a target for it.
 - Beat. Confirm it from at least two pieces in the last six months, or the reporter's author page on the outlet's site. Record the second piece in `other_pieces` if found.
 - Language of publication.
 - The angle it fits and why, in one sentence that names what the piece argued (`fit_reason`), and a fit score of 1 to 5.

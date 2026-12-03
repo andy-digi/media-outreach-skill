@@ -90,3 +90,15 @@ python3 $S/briefing.py $W2 --target T1
 python3 $S/briefing.py $W2 --query Q1
 python3 $S/evaluate.py $W2 | sed -n '/## Outcomes/,/## For/p' | sed '/^$/d'
 echo "WORKDIR=$W"
+
+echo "== 11. refinements from a live test run"
+echo "-- month-only coverage dates count inside the window, and an open issue sets the timing"
+W11=$(mktemp -d)/live
+python3 $S/tracker.py init $W11 --company "Test Co" --situation "Test" --type issue --run-date 2026-12-03 >/dev/null
+python3 $S/tracker.py add $W11 coverage --json '{"title":"Platform admits security gap","outlet":"Trade Site","url":"https://trade.example/a","date":"2026-11","tone":"negative"}' >/dev/null
+python3 $S/tracker.py set $W11 open_issue --json true >/dev/null
+python3 $S/brief.py $W11 >/dev/null; sed -n "/Risk scan/,+5p" $W11/brief.md
+echo "-- syndicated and machine-translated pages are flagged"
+python3 $S/extract_meta.py tests/fixtures/pages/syndicated.json tests/fixtures/pages/machine_translated.json | grep -E 'syndicated_from|machine_translated|"author"'
+echo "-- a comma before a relative clause is not a missing Oxford comma"
+python3 $S/lint_copy.py --text "after the incident, in which two exchanges and the platform acted."

@@ -27,7 +27,21 @@ NEEDS = {
 }
 
 
+def month_of(date):
+    """A month-only date such as 2026-11 returns (first day, last day); anything else None."""
+    import re
+    m = re.fullmatch(r"(\d{4})-(\d{2})", (date or "").strip())
+    if not m:
+        return None
+    first = dt.date(int(m[1]), int(m[2]), 1)
+    nxt = dt.date(first.year + (first.month == 12), first.month % 12 + 1, 1)
+    return first, nxt - dt.timedelta(days=1)
+
+
 def within(date, start, end):
+    span = month_of(date)
+    if span:
+        return span[0] <= end and span[1] >= start
     try:
         d = dt.date.fromisoformat(date[:10])
     except (TypeError, ValueError):
@@ -36,6 +50,9 @@ def within(date, start, end):
 
 
 def fmt_date(s):
+    span = month_of(s)
+    if span:
+        return span[0].strftime("%b %Y")
     try:
         d = dt.date.fromisoformat(s[:10])
         return f"{d.day} {d.strftime('%b %Y')}"
@@ -92,8 +109,15 @@ def build(data, days):
         by = f", {c['author']}" if c.get("author") else ""
         L += [f"{c['id']}. [{c.get('tone', '?')}] {c['outlet']}{by}, {fmt_date(c['date'])}. {c['title']}. {c.get('summary', '')} {c['url']}".rstrip()]
     L += ["", "## Risk scan", ""]
-    L += ([f"{c['id']}. {c['outlet']}, {fmt_date(c['date'])}. {c['title']}" for c in neg]
-          or ["No negative coverage in the window. Nothing found changes the timing."])
+    neg_undated = [c for c in undated if c.get("tone") == "negative"]
+    L += [f"{c['id']}. {c['outlet']}, {fmt_date(c['date'])}. {c['title']}" for c in neg]
+    L += [f"{c['id']}. {c['outlet']}, date to confirm. {c['title']}" for c in neg_undated]
+    if not (neg or neg_undated):
+        L += ["No negative coverage in the window."]
+    if data.get("open_issue"):
+        L += ["", "The open issue sets the timing. Any pitch waits for the client to lift the pause, and every reporter who covered the issue is likely to ask about it."]
+    elif not (neg or neg_undated):
+        L += ["Nothing found changes the timing."]
     if undated:
         L += ["", "Undated coverage, check the date before use", ""]
         L += [f"{c['id']}. {c['outlet']}. {c['title']} {c['url']}" for c in undated]
@@ -104,17 +128,21 @@ def build(data, days):
     msgs = data.get("messages", [])
     if msgs:
         L += ["", "## Key messages", ""] + [f"{m['id']}. {m['text']}" for m in msgs]
-    ahead = []
+    ahead, waiting = [], []
     for h in data.get("hooks", []):
         try:
             d = dt.date.fromisoformat(h["date"][:10])
         except (KeyError, ValueError):
+            waiting.append(h)
             continue
         if end <= d <= end + dt.timedelta(days=120):
             ahead.append((d, h))
     if ahead:
         L += ["", "## Public moments in the next 120 days", ""]
         L += [f"{h['id']}. {fmt_date(d.isoformat())}, {h['name']}. {h['relevance']}" for d, h in sorted(ahead, key=lambda x: x[0])]
+    if waiting:
+        L += ["", "## Moments waiting on the client (no date yet)", ""]
+        L += [f"{h['id']}. {h['name']}. {h['relevance']}" + (f" Prepared line {h['prepared_line']}" if h.get('prepared_line') else "") for h in waiting]
     qs = data.get("client_questions", [])
     if qs:
         L += ["", "## Questions for the client", ""] + [f"{i + 1}. {q}" for i, q in enumerate(qs)]

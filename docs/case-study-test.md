@@ -53,3 +53,21 @@ The same thirteen campaigns were run again on 3 December 2026, each classified b
 | 13 | Insurer's complaint and leadership change | issue | A media query briefing (what was said, what the policy covers, what can be confirmed) had no output | Media query briefing from the briefing script |
 
 Results across the cases were reported as outputs, outtakes and outcomes. The skill measured the first two; it now records outcomes (a client decision, follow-on work, a policy reference) beside them.
+
+## Live test run, December 2026
+
+The skill was run end to end on a live company with an open security incident, a spokesperson angle on AI agents in trading, and corporate news waiting on the incident's close. It ran in a work folder outside the repo, so no client material is stored here. What the run showed, and what changed.
+
+The risk scan missed the most damaging piece because its date was a month without a day. `brief.py` now treats a month-only date as inside the window when the month overlaps it, and lists negative coverage that has no usable date in the risk scan. With an open issue the brief no longer says nothing changes the timing; it says the issue sets it.
+
+A milestone with no date yet (services restored, in this case) was dropped from the brief. It now appears under moments waiting on the client, with its prepared line.
+
+Two of four article scrapes were redirected to unrelated stories on paywalled sites. The existing redirect guard blanked them correctly, and the bylines came from search snippets, recorded as to confirm.
+
+One target's piece was a syndicated copy and another outlet's Chinese edition was machine translated from English. `extract_meta.py` now returns `syndicated_from` and `machine_translated`, and the research reference says to pitch the original desk and not to count a translated edition as a desk that writes in that language. It also reads the `og:article:author` key, which one publisher uses.
+
+No reporter writing originally in Chinese on the topic was found. `build_pack.py` now states in the plan when a pitch language has no target, so the gap goes to the client instead of a pitch being drafted for no one.
+
+The Oxford comma check flagged a comma that opened a relative clause. It now skips commas followed by which, who, where, when and similar words.
+
+Section 11 of `tests/run_cases.sh` covers each change with anonymised fixtures.

@@ -16,7 +16,7 @@ import argparse, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fetch_page import parse_meta, to_text  # noqa: E402
 
-AUTHOR_KEYS = ["author", "article:author", "parsely-author", "authors", "author_1", "dc.creator",
+AUTHOR_KEYS = ["author", "article:author", "og:article:author", "article:author_name", "parsely-author", "authors", "author_1", "dc.creator",
                "sailthru.author", "byl", "twitter:data1"]
 DATE_KEYS = ["article:published_time", "publishedTime", "parsely-pub-date", "datePublished",
              "pubdate", "publish_date", "date", "created", "dc.date", "og:published_time"]
@@ -99,10 +99,20 @@ def from_record(rec, name=""):
     if redirected:
         # The page served is a different article, so nothing on it belongs to the one asked for.
         title, author, src, date, date_src = "", "", "", "", ""
+    # Syndicated copies name the first publisher; the reporter's own desk is the one to pitch.
+    original = first(meta, ["original-source", "dc.source", "syndication-source"])
+    if original and src_url and re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", original) == \
+            re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", src_url):
+        original = ""
+    # Machine-translated editions carry the original reporter's byline, not a local reporter's.
+    translated = bool(re.search(r"translation-statement|由\s*AI\s*翻[译譯]|AI[- ]translated|machine[- ]translated",
+                                raw + text[:3000], re.I))
     return {"file": name, "url": src_url, "title": title, "outlet": outlet,
             "author": author, "author_source": src, "date": date, "date_source": date_src,
             "byline_confirmed": bool(author) and not redirected,
-            "redirected_to": meta.get("url") if redirected else ""}
+            "redirected_to": meta.get("url") if redirected else "",
+            "syndicated_from": original,
+            "machine_translated": translated}
 
 
 def load(fn):
