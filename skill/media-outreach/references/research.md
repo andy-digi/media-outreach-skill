@@ -58,12 +58,42 @@ For every candidate, read the article page into `WORKDIR/pages/` by the first ro
 - Name as printed in the byline, outlet, and the article's title, date and link.
 - Whether the byline was confirmed on the page (`byline_confirmed`). A redirected, paywalled or bylineless page is recorded as "byline to confirm", never guessed.
 - Whether the piece is a copy. `syndicated_from` names the first publisher of a syndicated piece; the reporter works for that desk, so record the outlet as the original one and pitch there. `machine_translated` marks a machine-translated edition (a Chinese edition of an English wire, for example); its byline belongs to the original reporter, so it is no evidence that a desk covers the topic in that language. Find a reporter who writes in the language before counting the outlet as a target for it.
-- Beat. Confirm it from at least two pieces in the last six months, or the reporter's author page on the outlet's site. Record the second piece in `other_pieces` if found.
+- Beat. Confirm it from at least two pieces in the last six months, or the reporter's author page on the outlet's site. Record the second piece in `other_pieces` if found, and both in `fit_case.beat`.
 - Language of publication.
-- The angle it fits and why, in one sentence that names what the piece argued (`fit_reason`), and a fit score of 1 to 5.
+- The angle it fits, a fit score of 1 to 5, and the case for it (`fit_case`), summed up in one sentence (`fit_reason`). The case is set out below. A proactive target without the full case fails `tracker.py check`, and `score.py` holds its fit at 3 or below.
 - Audience reason and score of 1 to 5. Does this outlet reach the people the company needs to reach (institutional traders, retail investors, policymakers, developers)?
 - Mode. Proactive for a feature or commentary pitch. Reactive for a reporter who covered an open issue; they receive the resolution statement first and never a feature pitch before it. Monitor for a source whose angle depends on a leadership decision.
 - Contact source. Only "client media list", "media database", "published desk" or the outlet's official contact page. Never a personal email found elsewhere, never a guessed address pattern, never a private social account.
+
+## The case for each target
+
+"Why this reporter" is the part of a pitch plan a client and a reporter both test, so it rests on evidence, in five parts, recorded as `fit_case` on the target.
+
+Beat (`beat`). What the reporter covers, stated from the pieces read, with at least two pieces from the last six months (title, link, date) or their author page. One piece shows a story they wrote, two show a beat.
+
+Interest (`interest`). What their coverage keeps returning to, read across those pieces. The question they keep asking, the stance they take, whose view they keep quoting, the kind of example they reach for. "Writes about MAS" is a beat; "keeps asking who is liable when an AI agent acts outside its mandate, and quotes banks more than users" is an interest. Read the pieces, not the headlines, and quote no more than a short phrase.
+
+News cycle (`news_cycle`). The story that makes this pitch timely now, with its date and source (a link, or a coverage or hook id in the tracker), and the question it leaves open that the angle answers (`next_question`). Look in three places. What this reporter filed in the last two weeks; what their desk and its competitors are running on the topic; and scheduled moments ahead (a consultation closing, an event, results, a ruling). A news peg older than 60 days fails the check. A feature with no peg is marked `evergreen` with the reason it still lands now (a season, an anniversary, a trend the reporter has written about twice).
+
+Gap (`gap`). What their coverage has not yet had that the pitch supplies, and why the client is the one to supply it. The operating view after a run of regulator quotes, local data where they have used global figures, a person affected where they have quoted only institutions, a Chinese-language voice for a desk that has had only English sources.
+
+Also (`other`). Anything else that bears on the pitch. The section and format they file for and its length, their publishing rhythm or deadline, events they cover in person, past contact through the client's media list, a move to a new outlet, and what they will ask first. `fit_case.py` adds one line itself when the reporter has covered the company before, with the tone, from the tracker's coverage; a negative piece means the pitch opens by acknowledging it and the briefing prepares the answer.
+
+The fit score follows from the case. 5 needs a beat shown by two pieces, an interest the angle speaks to directly, a live news peg, and a gap only the client can fill. 4 when one of those is partial. 3 or below when the angle only sits near the beat. The pitch's first lines draw on the news cycle and the interest, as `references/pitch-writing.md` sets out.
+
+Example of a complete case, as recorded.
+
+```json
+"fit_case": {
+  "beat": {"summary": "Central bank rules on payments and AI in finance",
+           "pieces": [{"title": "...", "url": "...", "date": "2026-11-19"}, {"title": "...", "url": "...", "date": "2026-10-02"}]},
+  "interest": "Keeps returning to who answers for an automated decision; quotes regulators and banks, rarely the firms running the tools",
+  "news_cycle": {"story": "Regulator proposes identity checks for AI agents", "date": "2026-11-19", "source": "C3",
+                 "next_question": "What happens before an agent reaches a bank, on accounts users link themselves"},
+  "gap": "No operator who has run agents through an incident has been quoted in their coverage",
+  "other": ["Files for the print business section, around 800 words", "Consultation closes [date], a natural follow-up"]
+}
+```
 
 Desks, formats and tiers. Record each target's format (print, online, tv, radio, podcast, newsletter, video) and tier (tier1 for national and major regional titles, trade for an industry's own press, vertical for a sector's specialist titles, regional, community). Credibility with a specialist audience is won in its trade and vertical titles, one sector at a time, so a story for specialists needs those titles on the list, not only tier one. A story for the general public in Singapore needs broadcast and radio desks and the Chinese-language desks (Lianhe Zaobao, Shin Min, 8world, Channel 8, Channel U, Chinese radio) alongside English print. Chinese-language desks will often run a report or paper as a story of its own, where English desks use it inside a wider piece, so pitch them separately.
 

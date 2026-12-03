@@ -63,7 +63,7 @@ Ask the user to pick two or three with AskUserQuestion, then `tracker.py pick WO
 
 ## Step 3. Find the targets, in detail
 
-For each picked angle, find journalists and then creators and industry voices as `references/research.md` sets out. Every target needs a named person, the outlet, the beat confirmed from at least two pieces or an author page, one recent relevant piece with title, date and link, whether the byline was confirmed on the page, the language, the angle, the mode (proactive, reactive or monitor), a fit score and reason, an audience score and reason, the contact source, and its format, tier and what it is offered. Add each with `tracker.py add WORKDIR targets`.
+For each picked angle, find journalists and then creators and industry voices as `references/research.md` sets out. Every target needs a named person, the outlet, the beat confirmed from at least two pieces or an author page, one recent relevant piece with title, date and link, whether the byline was confirmed on the page, the language, the angle, the mode (proactive, reactive or monitor), a fit score with the case behind it (`fit_case`, in five parts: the beat shown by two pieces, the reporter's interest read across their coverage, the live news cycle and the question it leaves open, the gap the pitch fills, and anything else that bears on it; see `references/research.md`), an audience score and reason, the contact source, and its format, tier and what it is offered. Add each with `tracker.py add WORKDIR targets`.
 
 Cover the formats and tiers the story needs: trade and vertical titles for a specialist audience, broadcast, radio and Chinese-language desks for the general public, and two or three reporters to pre-brief before an announcement. One exclusive per angle at most; `tracker.py check` refuses two. For several spokespeople, give each topic one owner.
 
@@ -81,7 +81,7 @@ Fix every problem it lists before moving on. A target with no dated, linked rece
 python3 SCRIPTS/score.py WORKDIR
 ```
 
-It computes recency from the piece's date and language from the market, combines them with the fit and audience scores set in step 3, and ranks proactive targets. While an issue is open, proactive targets are marked hold. Show the user the ranked table.
+It holds a proactive target's fit at 3 until its case is complete, computes recency from the piece's date and language from the market, combines them with the fit and audience scores set in step 3, and ranks proactive targets. While an issue is open, proactive targets are marked hold. Show the user the ranked table.
 
 ## Step 5. Draft the pitches
 

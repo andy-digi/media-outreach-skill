@@ -33,6 +33,10 @@ The list test. Remove any one paragraph. If the rest still reads, the paragraphs
 
 Pitch the follow-up questions. List what the reporter will ask next (how, with whom, what numbers) and resolve them with the client before sending, or add them to the client questions.
 
+## Draw the opening from the case for the reporter
+
+Before drafting, read the target's `fit_case`. The opening two sentences use it. The first ties to the news cycle the reporter is in, by their own piece where they wrote one, otherwise by the live story and its date. The second names the question that story leaves open, put in terms of the reporter's interest, so they can see why it lands with them and not only with their desk. The gap tells you what the pitch offers in the third sentence. If a reporter has covered the company before, acknowledge that piece plainly, and do not ignore a negative one. A pitch that would read the same sent to another reporter on the same beat has not used the case; rewrite the opening.
+
 ## Choose the variant
 
 Pick by the type of outreach and what the target has just written.

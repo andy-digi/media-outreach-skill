@@ -3,7 +3,9 @@
 
 Four scores, each 1 to 5, kept visible so anyone can challenge a ranking.
 
-  fit       set by Claude during research, with fit_reason (how closely the recent piece
+  fit       set by Claude during research from the fit_case (beat, interest, news cycle, gap,
+            anything else) and summarised in fit_reason. Capped at 3 until the case is complete.
+            (How closely the recent piece
             matches the angle). Required; the script will not invent it.
   recency   computed from recent_piece.date against the run date
             5 within 30 days, 4 within 60, 3 within 90, 2 within 180, 1 older or undated
@@ -23,6 +25,7 @@ import argparse, datetime as dt, os, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load, save  # noqa: E402
+from fit_case import missing as fit_missing  # noqa: E402
 
 W = {"fit": 0.40, "recency": 0.25, "audience": 0.20, "language": 0.15}
 MAIN_LANG = {"AU": "en", "UK": "en", "GB": "en", "US": "en", "IN": "en", "SG": "en", "MY": "en", "HK": "zh", "TW": "zh", "CN": "zh", "ID": "id", "TH": "th", "VN": "vi", "JP": "ja", "KR": "ko", "PH": "en"}
@@ -60,7 +63,11 @@ def run(data):
     if missing:
         return missing
     for t in data["targets"]:
-        t["score"] = round(t["fit"] * W["fit"] + t["recency"] * W["recency"] + t["audience"] * W["audience"]
+        # A fit score is only as good as the case behind it. Without the full case it stays at 3 or below.
+        gaps = fit_missing(t, run_date) if t.get("mode") == "proactive" else []
+        t["fit_used"] = min(t["fit"], 3) if gaps else t["fit"]
+        t["fit_capped"] = t["fit_used"] < t["fit"]
+        t["score"] = round(t["fit_used"] * W["fit"] + t["recency"] * W["recency"] + t["audience"] * W["audience"]
                            + t["language_score"] * W["language"], 2)
         if t.get("mode") == "proactive":
             t["status"] = "hold" if data.get("open_issue") else t.get("status") if t.get("status") in ("approved", "sent") else "draft"
@@ -79,8 +86,10 @@ def table(data):
     rows = sorted(data["targets"], key=lambda t: (t["rank"] is None, t["rank"] or 0, -t["score"]))
     out = ["rank  score  fit rec aud lang  mode       status  target"]
     for t in rows:
-        out.append(f"{str(t['rank'] or '-'):>4}  {t['score']:>5}  {t['fit']:>3} {t['recency']:>3} {t['audience']:>3} {t['language_score']:>4}  "
+        out.append(f"{str(t['rank'] or '-'):>4}  {t['score']:>5}  {(str(t['fit_used']) + ('*' if t.get('fit_capped') else '')):>3} {t['recency']:>3} {t['audience']:>3} {t['language_score']:>4}  "
                    f"{t['mode']:<10} {t['status']:<7} {t['name']}, {t['outlet']}")
+    if any(t.get("fit_capped") for t in rows):
+        out.append("* fit capped at 3 until the case for the target is complete (tracker.py check lists what is missing)")
     return "\n".join(out)
 
 

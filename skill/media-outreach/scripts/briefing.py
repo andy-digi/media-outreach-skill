@@ -28,6 +28,7 @@ from docx.shared import Pt, RGBColor
 sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load  # noqa: E402
 from build_pack import add_page_number, para, d  # noqa: E402
+import fit_case  # noqa: E402
 
 
 def doc_start(title, sub):
@@ -73,7 +74,8 @@ def interview(data, tid):
         f"What their coverage argues. {t.get('reporter_notes') or '[to complete from the pieces read]'}"])
     section(doc, "The story we are offering", [
         f"Angle. {ang.get('title', '')}.",
-        f"Why it fits this reporter. {t.get('fit_reason', '')}"])
+        f"Why it fits this reporter. {t.get('fit_reason', '')}",
+        *[f"{k}. {v}" for k, v in fit_case.lines(t, data)]])
     msgs = []
     for m in data.get("messages", []):
         proof = "; ".join(facts[x]["text"] for x in m.get("proof", []) if x in facts)

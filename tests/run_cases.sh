@@ -102,3 +102,20 @@ echo "-- syndicated and machine-translated pages are flagged"
 python3 $S/extract_meta.py tests/fixtures/pages/syndicated.json tests/fixtures/pages/machine_translated.json | grep -E 'syndicated_from|machine_translated|"author"'
 echo "-- a comma before a relative clause is not a missing Oxford comma"
 python3 $S/lint_copy.py --text "after the incident, in which two exchanges and the platform acted."
+
+echo "== 12. the case for each target"
+W12=$(mktemp -d)/case
+python3 $S/tracker.py init $W12 --company "Test Co" --situation "Test" --type spokesperson --run-date 2026-12-03 >/dev/null
+python3 $S/tracker.py add $W12 facts --json '{"text":"Standing fact","source":"x","kind":"standing","person":"CEO","topics":["t"]}' >/dev/null
+python3 $S/tracker.py add $W12 angles --json '{"title":"A","rests_on":["F1"],"best_fit":"x","timing":"now"}' >/dev/null
+python3 $S/tracker.py add $W12 targets --json '{"type":"journalist","name":"Reporter A","outlet":"Paper","beat":"x","language":"en","recent_piece":{"title":"t","url":"https://paper.example/1","date":"2026-11-20"},"angle":"A1","mode":"proactive","contact_source":"published desk","fit":5,"fit_reason":"r","audience":4,"audience_reason":"r"}' >/dev/null
+echo "-- thin case: check lists what is missing and fit is capped"
+python3 $S/tracker.py check $W12 | head -2
+python3 $S/score.py $W12 | sed -n 2,3p
+python3 $S/tracker.py add $W12 targets --json '{"name":"Reporter A","outlet":"Paper","fit_case":{"beat":{"summary":"Regulation","pieces":[{"title":"t1","url":"u1","date":"2026-11-20"},{"title":"t2","url":"u2","date":"2026-10-01"}]},"interest":"Who is liable","news_cycle":{"story":"Rule proposed","date":"2026-11-19","source":"C1","next_question":"Who enforces it"},"gap":"No operator quoted"}}' >/dev/null
+echo "-- full case: check passes and fit is not capped"
+python3 $S/tracker.py check $W12
+python3 $S/score.py $W12 | sed -n 2p
+echo "-- stale news peg is caught"
+python3 $S/tracker.py add $W12 targets --json '{"name":"Reporter A","outlet":"Paper","fit_case":{"beat":{"summary":"Regulation","pieces":[{"title":"t1","url":"u1","date":"2026-11-20"},{"title":"t2","url":"u2","date":"2026-10-01"}]},"interest":"Who is liable","news_cycle":{"story":"Old rule","date":"2026-08-01","source":"C1","next_question":"q"},"gap":"g"}}' >/dev/null
+python3 $S/tracker.py check $W12 | head -1

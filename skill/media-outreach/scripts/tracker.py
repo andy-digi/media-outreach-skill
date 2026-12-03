@@ -18,6 +18,7 @@ Every record gets an id. Records with the same key (url for coverage, name plus 
 targets) are merged, not duplicated, so a rerun of the research updates the tracker in place.
 """
 import argparse, datetime as dt, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 FILE = "outreach.json"
 SECTIONS = {
@@ -141,6 +142,17 @@ def problems(data):
         bad = [o for o in t.get("offer", []) if o not in OFFERS]
         if bad:
             out.append(f"targets {rid}: offer {bad} not in {sorted(OFFERS)}")
+    from fit_case import missing as fit_missing
+    try:
+        rd = dt.date.fromisoformat(data.get("run_date", ""))
+    except ValueError:
+        rd = None
+    for t in data.get("targets", []):
+        if t.get("mode") == "proactive":
+            gaps = fit_missing(t, rd)
+            if gaps:
+                out.append(f"targets {t.get('id', '?')}: the case for pitching {t.get('name', '')} needs {', '.join(gaps)}. "
+                           "See fit_case in references/research.md")
     excl = {}
     for t in data.get("targets", []):
         if "exclusive" in t.get("offer", []):

@@ -20,9 +20,11 @@ from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load  # noqa: E402
+import fit_case  # noqa: E402
 
 STEPS = [("Brief", "AI pulls company releases, 90 days of coverage on the company and the topic, and a risk scan", "Person sets what can be said"),
          ("Angles", "AI proposes angles from the product, the news, and each outlet's agenda", "Person picks two or three"),
@@ -49,7 +51,7 @@ def xlsx(data, fn):
         for r in rows:
             ws.append(r)
         for i, w in enumerate(widths):
-            ws.column_dimensions[chr(65 + i)].width = w
+            ws.column_dimensions[get_column_letter(i + 1)].width = w
         for row in ws.iter_rows(min_row=2):
             for c in row:
                 c.alignment = Alignment(wrap_text=True, vertical="top")
@@ -58,13 +60,16 @@ def xlsx(data, fn):
     ts = sorted(data.get("targets", []), key=lambda t: (t.get("rank") is None, t.get("rank") or 0, -(t.get("score") or 0)))
     sheet("Targets", ["Rank", "Score", "Fit", "Recency", "Audience", "Language", "Mode", "Status", "Type", "Name", "Outlet",
                       "Beat", "Lang", "Format", "Tier", "Offer", "Recent piece", "Piece date", "Link", "Byline confirmed",
-                      "Angle", "Why they fit", "Audience reason", "Contact source"],
-          [[t.get("rank"), t.get("score"), t.get("fit"), t.get("recency"), t.get("audience"), t.get("language_score"),
+                      "Angle", "Why they fit", "Beat and evidence", "Interest", "News cycle", "Gap we fill", "Also",
+                      "Audience reason", "Contact source"],
+          [[t.get("rank"), t.get("score"), (f"{t.get('fit_used')} (set {t.get('fit')}, capped)" if t.get("fit_capped") else t.get("fit_used", t.get("fit"))), t.get("recency"), t.get("audience"), t.get("language_score"),
             t.get("mode"), t.get("status"), t.get("type"), t.get("name"), t.get("outlet"), t.get("beat"), t.get("language"),
             t.get("format"), t.get("tier"), ", ".join(t.get("offer", [])), (t.get("recent_piece") or {}).get("title"), (t.get("recent_piece") or {}).get("date"),
             (t.get("recent_piece") or {}).get("url"), "yes" if t.get("byline_confirmed") else "to confirm",
-            t.get("angle"), t.get("fit_reason"), t.get("audience_reason"), t.get("contact_source")] for t in ts],
-          [6, 7, 5, 8, 9, 9, 10, 8, 10, 24, 22, 28, 6, 8, 9, 18, 40, 11, 40, 10, 7, 40, 30, 24])
+            t.get("angle"), t.get("fit_reason"),
+            *[dict(fit_case.lines(t, data)).get(k, "") for k in ("Beat", "Interest", "News cycle", "Gap we fill", "Also")],
+            t.get("audience_reason"), t.get("contact_source")] for t in ts],
+          [6, 7, 8, 8, 9, 9, 10, 8, 10, 24, 22, 28, 6, 8, 9, 18, 40, 11, 40, 10, 7, 40, 45, 40, 45, 40, 40, 30, 24])
     sheet("Coverage", ["ID", "Date", "Tone", "Outlet", "Author", "Title", "Summary", "Link"],
           [[c["id"], c.get("date"), c.get("tone"), c.get("outlet"), c.get("author"), c.get("title"), c.get("summary"), c.get("url")]
            for c in sorted(data.get("coverage", []), key=lambda c: c.get("date", ""), reverse=True)],
@@ -140,6 +145,11 @@ def docx(data, fn):
         para(doc, ("标题 " if p.get("language") == "zh" else "Subject ") + p.get("subject", ""), bold=True)
         for block in re.split(r"\n\s*\n", p.get("body", "")):
             para(doc, block.strip())
+        doc.add_heading("Why this reporter", 3)
+        if t.get("fit_reason"):
+            para(doc, t["fit_reason"], size=9, color="4D4F42")
+        for k, v in fit_case.lines(t, data):
+            para(doc, f"{k}. {v}", size=9, color="D35E36" if k == "Still to research" else "4D4F42")
         if p.get("why"):
             para(doc, "Why this pitch. " + p["why"], size=9, color="4D4F42")
     if data.get("client_questions"):
@@ -182,6 +192,10 @@ def plan(data):
             L += [f"| {t.get('rank') or '-'} | {t['name']}, {t['outlet']}{by} | {t.get('format', '')} {t.get('tier', '')} | "
                   f"[{rp.get('title', '')}]({rp.get('url', '')}), {d(rp.get('date'))} | "
                   f"{t.get('angle', '')} {angles.get(t.get('angle'), {}).get('title', '')}. {t.get('mode', '')}{offer} | {t.get('score', '')} |"]
+        L += ["", f"### Why each {head.lower().rstrip('s') if head != 'Creators and industry voices' else 'voice'} fits", ""]
+        for t in ts:
+            L += [f"**{t['name']}, {t['outlet']}.** {t.get('fit_reason', '')}", ""]
+            L += [f"{k}. {v}" for k, v in fit_case.lines(t, data)] + [""]
     L += ["", "## Pitches", ""]
     tmap = {t["id"]: t for t in data.get("targets", [])}
     L += [f"{p['id']}. {tmap.get(p['target_id'], {}).get('name', '')} ({p.get('language')}). {p.get('subject')}" for p in data.get("pitches", [])]

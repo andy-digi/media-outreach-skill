@@ -71,3 +71,7 @@ No reporter writing originally in Chinese on the topic was found. `build_pack.py
 The Oxford comma check flagged a comma that opened a relative clause. It now skips commas followed by which, who, where, when and similar words.
 
 Section 11 of `tests/run_cases.sh` covers each change with anonymised fixtures.
+
+## The case for each target, December 2026
+
+Review of the live run found "why it fits the reporter" too thin: one sentence resting on one piece. Each proactive target now carries a `fit_case` in five parts (beat shown by two pieces from the last six months or an author page, the reporter's interest read across their coverage, the live news cycle and the question it leaves open, the gap the pitch fills, and anything else that bears on it). `tracker.py check` fails a proactive target without it, `score.py` holds its fit at 3 until it is complete, a news peg older than 60 days is flagged, and prior coverage of the company by the same reporter is added automatically. The case is printed in the plan, the spreadsheet, under each pitch and in the briefing book, and the pitch guidance now draws the opening from it. On the live run, two of three targets reached a full case after a second round of searches; the third stayed capped because only one piece in the window could be found, which is the intended result.
