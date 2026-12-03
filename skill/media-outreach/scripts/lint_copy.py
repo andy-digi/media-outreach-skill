@@ -41,6 +41,10 @@ US_SPELL = {"organize": "organise", "organization": "organisation", "recognize":
             "minimize": "minimise", "maximize": "maximise", "summarize": "summarise", "realize": "realise"}
 OPENERS = ["Ultimately", "Whilst"]
 CJK = re.compile(r"[　-鿿]")
+# Claims that need a recorded peer check, and superlatives that need a source in the facts.
+FIRST_ONLY = re.compile(r"\b(the first|first to|first in|the only|only one to|no other|none of (?:its|the) (?:peers|rivals|competitors)|no peer|ahead of (?:its )?(?:peers|rivals))\b", re.I)
+SUPERLATIVE = re.compile(r"\b(leading|largest|biggest|best|unique|pioneer(?:ing)?|world[- ]class|market leader|unrivalled|unmatched)\b", re.I)
+ZH_FIRST_ONLY = re.compile(r"(首家|首个|第一家|唯一|领先|最大|最佳)")
 
 
 def is_zh(text):
@@ -66,12 +70,30 @@ def norm_fig(s):
     return re.sub(r"[\s,]", "", s.lower()).replace("percent", "%").replace("percent", "%").replace("us$", "$")
 
 
-def lint(text, facts_text="", label="text"):
+def claims(text, facts_text, has_peer_check):
+    out = []
+    pat = ZH_FIRST_ONLY if is_zh(text) else FIRST_ONLY
+    for m in pat.finditer(strip_urls(text)):
+        if not has_peer_check:
+            out.append(("MUST", f"claim '{m.group(0)}' needs a peer check recorded in the facts (kind peer_check)"))
+        else:
+            out.append(("SHOULD", f"claim '{m.group(0)}'. Check it says no more than the peer check found"))
+    if not is_zh(text):
+        body = re.sub(r"(?im)\bbest (?:regards|wishes)\b|^\s*best,?\s*$", " ", strip_urls(text))
+        for m in SUPERLATIVE.finditer(body):
+            if m.group(0).lower() not in facts_text.lower():
+                out.append(("MUST", f"superlative '{m.group(0)}' is not in any sourced fact. Remove it or add the source"))
+    return out
+
+
+def lint(text, facts_text="", label="text", has_peer_check=None):
     issues = []  # (severity, message)
     if not text.strip():
         return [("MUST", "empty text")]
     for ph in re.findall(r"\[[^\]]+\]", text):
         issues.append(("SHOULD", f"open placeholder {ph}. Resolve with the client before sending"))
+    if has_peer_check is not None:
+        issues += claims(text, facts_text, has_peer_check)
     if facts_text:
         known = {norm_fig(f) for f in figures(facts_text)}
         for f in figures(text):
@@ -129,12 +151,13 @@ def main():
         from tracker import load
         data = load(a.workdir)
         facts = " ".join(f.get("text", "") for f in data.get("facts", []))
+        peer = any(f.get("kind") == "peer_check" for f in data.get("facts", []))
         for p in data.get("pitches", []):
             txt = f"{p.get('subject', '')}\n\n{p.get('body', '')}"
-            results.append((f"{p['id']} {p.get('target_id')} {p.get('language')}", lint(txt, facts)))
+            results.append((f"{p['id']} {p.get('target_id')} {p.get('language')}", lint(txt, facts, has_peer_check=peer)))
         hl = data.get("holding_line")
         if hl:
-            results.append(("holding line", lint(hl, facts)))
+            results.append(("holding line", lint(hl, facts, has_peer_check=peer)))
     for fn in a.files:
         results.append((fn, lint(open(fn, encoding="utf-8").read())))
     if a.text:

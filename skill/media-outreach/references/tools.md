@@ -13,6 +13,10 @@ Firecrawl is the primary tool. Use the first choice in each row when Firecrawl i
 | Creators on YouTube | `alexandria_library_read` with provider "youtube-com", capability "videos/search_videos" then "videos/channel_videos" | `WebSearch` "site:youtube.com TOPIC", then read the channel page by the route below |
 | Podcasts | `firecrawl_search` for the show page on Apple Podcasts or Spotify, then `firecrawl_scrape` | `WebSearch` |
 | Regulator guidance | `firecrawl_search` "site:mas.gov.sg TOPIC" (or the market's regulator) | `WebSearch` |
+| Peer check | `firecrawl_search` "PEER NAME TOPIC" with `tbs` "qdr:m" for each named peer, then the peer's newsroom | `WebSearch` |
+| Public moments | `firecrawl_search` for the budget date, open consultations ("site:gov.sg consultation TOPIC"), awareness days and industry events in the next four months | `WebSearch` |
+| Spokesperson standing | `firecrawl_search` "SPOKESPERSON NAME" with `tbs` "qdr:y" for interviews, quotes, talks and bylines | `WebSearch` |
+| Broadcast and radio desks covering a running story | `firecrawl_search` with `sources` ["news"] and `tbs` "qdr:d" or "qdr:w", plus the broadcaster's own site | `WebSearch` |
 
 ## Reading pages without Firecrawl
 
@@ -32,7 +36,8 @@ Never use a people or contact enrichment tool to find a journalist's personal em
 | Need | Script |
 |---|---|
 | Start a cycle | `scripts/tracker.py init WORKDIR --company NAME --situation "..." --languages en,zh --market SG` |
-| Record facts, coverage, angles, targets, pitches | `scripts/tracker.py add WORKDIR SECTION --json '{...}'` or `--file items.json` |
+| Record facts, coverage, angles, targets, pitches, messages, voices, hooks, results | `scripts/tracker.py add WORKDIR SECTION --json '{...}'` or `--file items.json` |
+| Record the issue protocol | `scripts/tracker.py set WORKDIR issue_protocol --json '{"contact":"...","paused":["..."],"line":"..."}'` |
 | Record the open issue and holding line | `scripts/tracker.py set WORKDIR open_issue --json true` and `set WORKDIR holding_line --json '"..."'` |
 | Record client questions | `scripts/tracker.py set WORKDIR client_questions --json '[...]'` |
 | Record the angles the user picked | `scripts/tracker.py pick WORKDIR A1 A2` |
@@ -41,6 +46,7 @@ Never use a people or contact enrichment tool to find a journalist's personal em
 | Score and rank targets | `scripts/score.py WORKDIR` |
 | Line checks on every draft | `scripts/lint_copy.py --workdir WORKDIR` |
 | Review pack (tracker.xlsx, pitches.docx, plan.md) | `scripts/build_pack.py WORKDIR` |
+| Evaluate coverage (pull-through, hit rate, what desks led on) | `scripts/evaluate.py WORKDIR` |
 
 ## Handing over (step 6 and 7, only after the user approves)
 

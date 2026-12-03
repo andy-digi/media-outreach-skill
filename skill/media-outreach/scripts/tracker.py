@@ -2,8 +2,9 @@
 """Outreach tracker: one JSON file per cycle that every step reads and writes.
 
 Usage
-  tracker.py init  WORKDIR --company NAME --situation TEXT [--languages en,zh] [--market SG]
-  tracker.py add   WORKDIR SECTION --json '{...}'      (SECTION: facts, coverage, angles, targets, pitches)
+  tracker.py init  WORKDIR --company NAME --situation TEXT [--languages en,zh] [--market SG] [--mode planned|reactive]
+  tracker.py add   WORKDIR SECTION --json '{...}'      (SECTION: facts, coverage, angles, targets, pitches,
+                                                        messages, voices, hooks, results)
   tracker.py add   WORKDIR SECTION --file items.json   (a list of objects)
   tracker.py set   WORKDIR KEY --json VALUE            (top level keys, e.g. holding_line, open_issue)
   tracker.py pick  WORKDIR A1 A2                       (marks angles as picked by a person)
@@ -22,6 +23,10 @@ SECTIONS = {
     "angles": ("A", lambda r: (r.get("title", "").strip().lower(),)),
     "targets": ("T", lambda r: (r.get("name", "").strip().lower(), r.get("outlet", "").strip().lower())),
     "pitches": ("P", lambda r: (r.get("target_id", ""), r.get("language", "en"))),
+    "messages": ("M", lambda r: (r.get("text", "").strip().lower(),)),
+    "voices": ("V", lambda r: (r.get("name", "").strip().lower(), r.get("story", "").strip().lower()[:60])),
+    "hooks": ("H", lambda r: (r.get("name", "").strip().lower(), r.get("date", ""))),
+    "results": ("R", lambda r: (norm_url(r.get("url", "")),)),
 }
 REQUIRED = {
     "facts": ["text", "source"],
@@ -29,7 +34,15 @@ REQUIRED = {
     "angles": ["title", "rests_on", "best_fit", "timing"],
     "targets": ["type", "name", "outlet", "beat", "language", "recent_piece", "angle", "mode", "contact_source"],
     "pitches": ["target_id", "language", "subject", "body"],
+    "messages": ["text"],
+    "voices": ["name", "story", "consent", "source"],
+    "hooks": ["name", "date", "relevance", "source"],
+    "results": ["outlet", "url", "date", "language", "format"],
 }
+FORMATS = {"print", "online", "tv", "radio", "podcast", "newsletter", "video", "social"}
+TIERS = {"tier1", "trade", "vertical", "regional", "community"}
+OFFERS = {"interview", "exclusive", "data", "voice", "review_unit", "event_access", "byline", "briefing", "statement"}
+CONSENT = {"yes", "pending", "no"}
 TONES = {"positive", "neutral", "negative"}
 MODES = {"proactive", "reactive", "monitor"}
 TYPES = {"journalist", "creator", "voice"}
@@ -112,8 +125,46 @@ def problems(data):
             if section == "pitches":
                 if r.get("target_id") not in {t["id"] for t in data.get("targets", [])}:
                     out.append(f"pitches {rid}: target {r.get('target_id')} is not in targets")
+    for t in data.get("targets", []):
+        rid = t.get("id", "?")
+        if t.get("format") and t["format"] not in FORMATS:
+            out.append(f"targets {rid}: format must be one of {sorted(FORMATS)}")
+        if t.get("tier") and t["tier"] not in TIERS:
+            out.append(f"targets {rid}: tier must be one of {sorted(TIERS)}")
+        bad = [o for o in t.get("offer", []) if o not in OFFERS]
+        if bad:
+            out.append(f"targets {rid}: offer {bad} not in {sorted(OFFERS)}")
+    excl = {}
+    for t in data.get("targets", []):
+        if "exclusive" in t.get("offer", []):
+            excl.setdefault(t.get("angle"), []).append(t["id"])
+    for ang, ids in excl.items():
+        if len(ids) > 1:
+            out.append(f"angle {ang}: exclusive offered to {', '.join(ids)}. An exclusive goes to one outlet per angle")
+    voices = {v["id"]: v for v in data.get("voices", [])}
+    for v in voices.values():
+        if v.get("consent") not in CONSENT:
+            out.append(f"voices {v['id']}: consent must be one of {sorted(CONSENT)}")
+    msg_ids = {m["id"] for m in data.get("messages", [])}
+    for p in data.get("pitches", []):
+        for vid in p.get("voices", []):
+            v = voices.get(vid)
+            if not v:
+                out.append(f"pitches {p['id']}: voice {vid} is not in voices")
+            elif v.get("consent") != "yes" or not v.get("client_vetted"):
+                out.append(f"pitches {p['id']}: voice {vid} cannot be offered until consent is yes and the client has vetted the person")
+    for r in data.get("results", []):
+        for mid in r.get("messages_carried", []):
+            if mid not in msg_ids:
+                out.append(f"results {r['id']}: message {mid} is not in messages")
+        if r.get("target_id") and r["target_id"] not in {t["id"] for t in data.get("targets", [])}:
+            out.append(f"results {r['id']}: target {r['target_id']} is not in targets")
     if data.get("open_issue") and not data.get("holding_line"):
         out.append("open_issue is set but there is no holding_line")
+    if data.get("open_issue") and not (data.get("issue_protocol") or {}).get("contact"):
+        out.append("open_issue is set but issue_protocol has no single media contact. Ask the client who answers media")
+    if data.get("mode") == "reactive" and not any(f.get("kind") == "peer_check" for f in data.get("facts", [])):
+        out.append("reactive mode needs a peer check fact (kind peer_check): what peers have or have not announced")
     return out
 
 
@@ -123,6 +174,7 @@ def main():
     p = sub.add_parser("init"); p.add_argument("workdir"); p.add_argument("--company", required=True)
     p.add_argument("--situation", required=True); p.add_argument("--languages", default="en")
     p.add_argument("--market", default="SG"); p.add_argument("--run-date", default=dt.date.today().isoformat())
+    p.add_argument("--mode", choices=["planned", "reactive"], default="planned")
     p = sub.add_parser("add"); p.add_argument("workdir"); p.add_argument("section", choices=SECTIONS)
     g = p.add_mutually_exclusive_group(required=True); g.add_argument("--json"); g.add_argument("--file")
     p = sub.add_parser("set"); p.add_argument("workdir"); p.add_argument("key"); p.add_argument("--json", required=True)
@@ -137,8 +189,9 @@ def main():
             sys.exit(f"{path(a.workdir)} already exists. Use add or set.")
         save(a.workdir, {"company": a.company, "situation": a.situation, "market": a.market,
                          "languages": [x.strip() for x in a.languages.split(",") if x.strip()],
-                         "run_date": a.run_date, "open_issue": False, "holding_line": "",
-                         "facts": [], "coverage": [], "angles": [], "targets": [], "pitches": [],
+                         "run_date": a.run_date, "mode": a.mode, "open_issue": False, "holding_line": "",
+                         "issue_protocol": {}, "facts": [], "coverage": [], "angles": [], "targets": [],
+                         "pitches": [], "messages": [], "voices": [], "hooks": [], "results": [],
                          "client_questions": []})
         print(f"Created {path(a.workdir)}")
         return

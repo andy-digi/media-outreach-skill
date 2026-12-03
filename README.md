@@ -33,8 +33,11 @@ To rebuild either version, run `python3 samples/the sample company/build_pptx.py
 | `scripts/score.py` | Scores and ranks targets on fit, recency, audience, and language |
 | `scripts/lint_copy.py` | Line checks on every draft, including figures that are not in the facts |
 | `scripts/build_pack.py` | `tracker.xlsx`, `pitches.docx`, and `plan.md` for review |
+| `scripts/evaluate.py` | Coverage results, message pull-through, hit rate, and what desks led on |
 | `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from the user's browser |
 | `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
 | `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the tools are not connected |
 
-`tests/run_the sample company.sh` runs every script on the the sample company sample. Run it from the repo root.
+`tests/run_the sample company.sh` runs every script on the the sample company sample, and `tests/run_cases.sh` tests the reactive mode, peer check, voices, exclusives, and evaluation on an anonymised fixture. Run both from the repo root.
+
+`docs/case-study-test.md` records the test against thirteen past campaigns, described by type only, and what each changed in the skill.

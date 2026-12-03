@@ -57,14 +57,14 @@ def xlsx(data, fn):
     wb.remove(wb.active)
     ts = sorted(data.get("targets", []), key=lambda t: (t.get("rank") is None, t.get("rank") or 0, -(t.get("score") or 0)))
     sheet("Targets", ["Rank", "Score", "Fit", "Recency", "Audience", "Language", "Mode", "Status", "Type", "Name", "Outlet",
-                      "Beat", "Lang", "Recent piece", "Piece date", "Link", "Byline confirmed", "Angle", "Why they fit",
-                      "Audience reason", "Contact source"],
+                      "Beat", "Lang", "Format", "Tier", "Offer", "Recent piece", "Piece date", "Link", "Byline confirmed",
+                      "Angle", "Why they fit", "Audience reason", "Contact source"],
           [[t.get("rank"), t.get("score"), t.get("fit"), t.get("recency"), t.get("audience"), t.get("language_score"),
             t.get("mode"), t.get("status"), t.get("type"), t.get("name"), t.get("outlet"), t.get("beat"), t.get("language"),
-            (t.get("recent_piece") or {}).get("title"), (t.get("recent_piece") or {}).get("date"),
+            t.get("format"), t.get("tier"), ", ".join(t.get("offer", [])), (t.get("recent_piece") or {}).get("title"), (t.get("recent_piece") or {}).get("date"),
             (t.get("recent_piece") or {}).get("url"), "yes" if t.get("byline_confirmed") else "to confirm",
             t.get("angle"), t.get("fit_reason"), t.get("audience_reason"), t.get("contact_source")] for t in ts],
-          [6, 7, 5, 8, 9, 9, 10, 8, 10, 24, 22, 28, 6, 40, 11, 40, 10, 7, 40, 30, 24])
+          [6, 7, 5, 8, 9, 9, 10, 8, 10, 24, 22, 28, 6, 8, 9, 18, 40, 11, 40, 10, 7, 40, 30, 24])
     sheet("Coverage", ["ID", "Date", "Tone", "Outlet", "Author", "Title", "Summary", "Link"],
           [[c["id"], c.get("date"), c.get("tone"), c.get("outlet"), c.get("author"), c.get("title"), c.get("summary"), c.get("url")]
            for c in sorted(data.get("coverage", []), key=lambda c: c.get("date", ""), reverse=True)],
@@ -78,6 +78,20 @@ def xlsx(data, fn):
     sheet("Pitches", ["ID", "Target", "Language", "Subject", "Status"],
           [[p["id"], p.get("target_id"), p.get("language"), p.get("subject"), p.get("status", "draft")] for p in data.get("pitches", [])],
           [5, 8, 9, 60, 10])
+    sheet("Messages", ["ID", "Key message", "Proof (fact ids)"],
+          [[m["id"], m.get("text"), ", ".join(m.get("proof", []))] for m in data.get("messages", [])], [5, 80, 20])
+    sheet("Voices", ["ID", "Name or pseudonym", "Story", "Consent", "Client vetted", "Pseudonym used", "Formats willing", "Source"],
+          [[v["id"], v.get("name"), v.get("story"), v.get("consent"), "yes" if v.get("client_vetted") else "no",
+            "yes" if v.get("pseudonym") else "no", ", ".join(v.get("formats", [])), v.get("source")] for v in data.get("voices", [])],
+          [5, 22, 60, 9, 10, 10, 18, 30])
+    sheet("Public moments", ["ID", "Date", "Moment", "Why it matters", "Source"],
+          [[h["id"], h.get("date"), h.get("name"), h.get("relevance"), h.get("source")]
+           for h in sorted(data.get("hooks", []), key=lambda h: h.get("date", ""))], [5, 11, 35, 60, 40])
+    if data.get("results"):
+        sheet("Results", ["ID", "Date", "Outlet", "Language", "Format", "Tier", "Tone", "Messages carried", "Target", "Link"],
+              [[r["id"], r.get("date"), r.get("outlet"), r.get("language"), r.get("format"), r.get("tier"), r.get("tone"),
+                ", ".join(r.get("messages_carried", [])), r.get("target_id"), r.get("url")] for r in data["results"]],
+              [5, 11, 22, 8, 8, 8, 9, 16, 8, 40])
     sheet("Questions", ["#", "Question for the client"], [[i + 1, q] for i, q in enumerate(data.get("client_questions", []))], [4, 100])
     wb.save(fn)
 
@@ -137,11 +151,17 @@ def docx(data, fn):
 
 def plan(data):
     angles = {a["id"]: a for a in data.get("angles", [])}
-    L = [f"# Media and creator outreach for {data['company']}", "", f"Run date {d(data.get('run_date'))}.", "",
+    L = [f"# Media and creator outreach for {data['company']}", "",
+         f"Run date {d(data.get('run_date'))}. {'Reactive run, steps 1 to 5 compressed into hours.' if data.get('mode') == 'reactive' else 'Planned cycle.'}", "",
          "## Where the company stands", "", data.get("situation", ""), ""]
     if data.get("open_issue"):
         L += ["No proactive pitching until the open issue is resolved. Every pitch carries the holding line.", "",
               f"Holding line. {data.get('holding_line')}", ""]
+    if data.get("messages"):
+        L += ["## Key messages", ""] + [f"{m['id']}. {m['text']}" for m in data["messages"]] + [""]
+    hooks = sorted(data.get("hooks", []), key=lambda h: h.get("date", ""))
+    if hooks:
+        L += ["## Public moments to tie asks to", ""] + [f"{d(h.get('date'))}, {h['name']}. {h.get('relevance', '')}" for h in hooks] + [""]
     L += ["## The workflow", "", "| Step | What happens | Who decides |", "|---|---|---|"]
     L += [f"| {i:02d} {s} | {w} | {p} |" for i, (s, w, p) in enumerate(STEPS, 1)]
     L += ["", "## Story angles", "", "| Angle | What it rests on | Best fit | Timing |", "|---|---|---|---|"]
@@ -154,15 +174,22 @@ def plan(data):
         if not ts or head is None:
             continue
         ts.sort(key=lambda t: (t.get("rank") is None, t.get("rank") or 0))
-        L += ["", f"## {head}", "", "| Rank | Target | Recent relevant piece | Angle and mode | Score |", "|---|---|---|---|---|"]
+        L += ["", f"## {head}", "", "| Rank | Target | Format and tier | Recent relevant piece | Angle, mode and offer | Score |", "|---|---|---|---|---|---|"]
         for t in ts:
             rp = t.get("recent_piece") or {}
             by = "" if t.get("byline_confirmed") else " [byline to confirm]"
-            L += [f"| {t.get('rank') or '-'} | {t['name']}, {t['outlet']}{by} | [{rp.get('title', '')}]({rp.get('url', '')}), {d(rp.get('date'))} | "
-                  f"{t.get('angle', '')} {angles.get(t.get('angle'), {}).get('title', '')}. {t.get('mode', '')} | {t.get('score', '')} |"]
+            offer = (", offer " + ", ".join(t["offer"])) if t.get("offer") else ""
+            L += [f"| {t.get('rank') or '-'} | {t['name']}, {t['outlet']}{by} | {t.get('format', '')} {t.get('tier', '')} | "
+                  f"[{rp.get('title', '')}]({rp.get('url', '')}), {d(rp.get('date'))} | "
+                  f"{t.get('angle', '')} {angles.get(t.get('angle'), {}).get('title', '')}. {t.get('mode', '')}{offer} | {t.get('score', '')} |"]
     L += ["", "## Pitches", ""]
     tmap = {t["id"]: t for t in data.get("targets", [])}
     L += [f"{p['id']}. {tmap.get(p['target_id'], {}).get('name', '')} ({p.get('language')}). {p.get('subject')}" for p in data.get("pitches", [])]
+    vs = data.get("voices", [])
+    if vs:
+        ok = sum(1 for v in vs if v.get("consent") == "yes" and v.get("client_vetted"))
+        L += ["", "## Voices from inside the story", "",
+              f"{len(vs)} people identified, {ok} with consent and client vetting. Names, health and personal details stay in the tracker, not in this plan."]
     unconfirmed = [t for t in data.get("targets", []) if not t.get("byline_confirmed")]
     L += ["", "## How it was checked", "",
           f"Each target was found through a recent piece, read on {d(data.get('run_date'))}. "

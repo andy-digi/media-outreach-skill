@@ -14,6 +14,18 @@ Contacts come only from the client's own media list, a licensed media database, 
 
 When the company has an open incident (a breach, an outage, a regulatory action, litigation), no proactive pitch goes out until the client confirms the issue is resolved. Every pitch carries a holding line. A reporter who covered the issue is reactive only and receives the resolution statement before any feature pitch. Angles touching the issue are marked risk and left for leadership to decide.
 
+## People who speak from inside the story
+
+Customers, users, staff, patients and beneficiaries are approached only through the client, never directly and never through private channels. Before a voice is offered to any reporter, record their consent, the formats they agreed to (named, pseudonym, photographed, on camera), and the client's vetting. Health, financial and family details belong to the person. Check every detail and any pseudonym again at the reporter's fact check. A person who is protected well is what makes the next person willing to speak.
+
+## Exclusives, embargoes and equal access
+
+An exclusive goes to one outlet per angle, and is offered before any other pitch on that angle. Tier one titles in the same category get an equal first look at the same time. Embargoed material states the embargo in the first line, and a reporter who breaks one is recorded in the tracker.
+
+## Issue protocol
+
+When an issue is open, or leadership changes, agree with the client on the first day who answers media (one named contact), what is paused (interviews with a departing executive, proactive pitching, media meetings), and the one line every enquiry receives. Record it as `issue_protocol` with `contact`, `paused` and `line`. Check every activity in progress against it, ask the client before resuming anything paused, and add nothing to the client's line. Plain facts given early do more for a balanced story than a careful statement given late.
+
 ## Regulated products and creators
 
 Financial products, digital assets, health, alcohol, gambling and tobacco carry promotion rules. For Singapore digital payment token services, MAS guidelines in force since January 2022 restrict promotion to the general public, including through social media influencers and other third parties. For any regulated client, creator work stays with professional audiences, no paid placement is offered, and the client's compliance team confirms the position before any approach. Record this as a client question every time.

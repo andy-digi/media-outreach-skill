@@ -1,0 +1,42 @@
+{
+ "_note": "Anonymised test fixture built on the pattern of a past reactive campaign. The insurer, people and URLs are invented for testing; outlet names are real desks.",
+ "facts": [
+  {"text": "Example Insurer extended trip cancellation and disruption cover to eligible customers travelling to affected countries until 31 March.", "source": "https://example-insurer.sg/newsroom/travel-cover", "date": "2026-03-08", "approved": true},
+  {"text": "Of three named peer insurers checked on 9 March, none had announced similar cover.", "source": "peer newsrooms checked 9 March: https://peer-a.sg/news, https://peer-b.sg/news, https://peer-c.sg/news", "date": "2026-03-09", "kind": "peer_check"},
+  {"text": "The Chief Customer Officer will take follow-up questions on eligibility and claims.", "source": "client email 9 March", "date": "2026-03-09", "approved": true}
+ ],
+ "coverage": [
+  {"title": "Travellers scramble as flights cancelled over Middle East strikes", "outlet": "The Straits Times", "author": "Example Reporter A", "url": "https://www.straitstimes.com/example/travellers-scramble", "date": "2026-03-07", "tone": "neutral", "summary": "Stranded travellers and refund questions.", "query_risk": "Readers asking whether travel insurance covers cancellations"},
+  {"title": "中东局势影响航班 旅客关注保险赔偿", "outlet": "Shin Min", "author": "", "url": "https://www.shinmin.sg/example/flights", "date": "2026-03-08", "tone": "neutral", "summary": "Chinese-language coverage of disrupted flights."}
+ ],
+ "angles": [
+  {"title": "What travellers with trips booked can claim now", "rests_on": ["F1", "F2"], "best_fit": "Consumer and travel desks, broadcast and radio", "timing": "Within 72 hours while the story is live", "desk": "consumer", "risk": false}
+ ],
+ "messages": [
+  {"text": "Eligible travellers are covered for cancellation and disruption until 31 March.", "proof": ["F1"]},
+  {"text": "The insurer acted while customers' plans were still in doubt.", "proof": ["F1", "F2"]},
+  {"text": "A senior leader is available to explain eligibility.", "proof": ["F3"]}
+ ],
+ "voices": [
+  {"name": "Customer A (pseudonym)", "story": "Had a family trip booked for the week of the strikes", "consent": "pending", "client_vetted": false, "pseudonym": true, "formats": ["print"], "source": "client customer team"}
+ ],
+ "hooks": [
+  {"name": "March school holidays", "date": "2026-03-14", "relevance": "Peak family travel week, when most trips are at risk", "source": "https://www.moe.gov.sg/calendar"}
+ ],
+ "targets": [
+  {"type": "journalist", "name": "Example Reporter A", "outlet": "The Straits Times", "beat": "Consumer and travel", "language": "en", "format": "print", "tier": "tier1", "offer": ["interview"], "recent_piece": {"title": "Travellers scramble as flights cancelled over Middle East strikes", "url": "https://www.straitstimes.com/example/travellers-scramble", "date": "2026-03-07"}, "byline_confirmed": true, "angle": "A1", "mode": "proactive", "fit": 5, "fit_reason": "Wrote on stranded travellers and refunds two days ago", "audience": 5, "audience_reason": "National readership", "contact_source": "client media list"},
+  {"type": "journalist", "name": "Shin Min news desk", "outlet": "Shin Min", "beat": "General news", "language": "zh", "format": "print", "tier": "tier1", "offer": ["interview"], "recent_piece": {"title": "中东局势影响航班 旅客关注保险赔偿", "url": "https://www.shinmin.sg/example/flights", "date": "2026-03-08"}, "byline_confirmed": false, "angle": "A1", "mode": "proactive", "fit": 5, "fit_reason": "Covered insurance questions on disrupted flights", "audience": 4, "audience_reason": "Chinese-reading households", "contact_source": "published desk"},
+  {"type": "journalist", "name": "Example Producer B", "outlet": "Channel 8", "beat": "News", "language": "zh", "format": "tv", "tier": "tier1", "offer": ["exclusive", "interview"], "recent_piece": {"title": "Evening bulletin on disrupted flights", "url": "https://www.mewatch.sg/example/bulletin", "date": "2026-03-08"}, "byline_confirmed": false, "angle": "A1", "mode": "proactive", "fit": 4, "fit_reason": "Ran the disruption story with traveller interviews", "audience": 5, "audience_reason": "Chinese-language prime time audience", "contact_source": "published desk"},
+  {"type": "journalist", "name": "Example Producer C", "outlet": "CNA938", "beat": "Morning news", "language": "en", "format": "radio", "tier": "tier1", "offer": ["exclusive"], "recent_piece": {"title": "Morning segment on travel refunds", "url": "https://www.cna.asia/example/cna938", "date": "2026-03-09"}, "byline_confirmed": false, "angle": "A1", "mode": "proactive", "fit": 4, "fit_reason": "Discussed refunds on air", "audience": 4, "audience_reason": "Commuters", "contact_source": "published desk"}
+ ],
+ "pitches": [
+  {"target_id": "T1", "language": "en", "subject": "Travellers with trips booked this month can now claim for cancellation", "body": "Dear [first name],\n\nYour report on Saturday followed travellers trying to recover the cost of cancelled trips. Example Insurer has extended trip cancellation and disruption cover to eligible customers travelling to affected countries until 31 March. Of three peer insurers checked on 9 March, none had announced similar cover.\n\nThe Chief Customer Officer can take your questions on who is eligible and how claims work. [Customer A, a traveller with a family trip booked, may be able to speak, subject to consent.]\n\nWould a call today or tomorrow help your follow-up?\n\nBest regards,\nSam", "voices": ["V1"], "why": "Next development in her own story, with the peer check as the news point.", "status": "sent", "sent_date": "2026-03-09"},
+  {"target_id": "T4", "language": "en", "subject": "The leading insurer is the first to extend cover", "body": "Hi team,\n\nExample Insurer is the first and the best insurer to act.\n\nSam", "why": "Deliberately faulty to test the claim checks."}
+ ],
+ "results": [
+  {"target_id": "T1", "outlet": "The Straits Times", "url": "https://www.straitstimes.com/example/insurer-extends-cover", "date": "2026-03-10", "language": "en", "format": "print", "tier": "tier1", "tone": "positive", "messages_carried": ["M1", "M3"], "headline_led_on": "Cover until 31 March for travellers to affected countries"},
+  {"target_id": "T2", "outlet": "Shin Min", "url": "https://www.shinmin.sg/example/insurer-cover", "date": "2026-03-10", "language": "zh", "format": "print", "tier": "tier1", "tone": "positive", "messages_carried": ["M1"]},
+  {"outlet": "Channel U", "url": "https://www.mewatch.sg/example/channel-u", "date": "2026-03-11", "language": "zh", "format": "tv", "tier": "tier1", "tone": "neutral", "messages_carried": []}
+ ],
+ "settings": {"issue_protocol": {}}
+}

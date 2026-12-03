@@ -2,7 +2,9 @@
 """Step 1. Turn the coverage in the tracker into the situation brief.
 
 Keeps coverage inside the window (90 days before the run date by default), puts negative
-coverage first, flags an open issue, and lists the facts each later step may use. Writes
+coverage first, flags an open issue and its protocol, lists the peer check, the facts each
+later step may use, coverage likely to turn into a media query, the key messages, and the
+public moments ahead that an ask can be tied to. Writes
 brief.md in the workdir and prints it.
 
 Usage
@@ -41,16 +43,28 @@ def build(data, days):
     inside.sort(key=lambda c: (ORDER.get(c.get("tone"), 1), c.get("date", "")), reverse=False)
     neg = [c for c in inside if c.get("tone") == "negative"]
 
+    mode = data.get("mode", "planned")
     L = [f"# Situation brief, {data['company']}", "",
-         f"Run date {fmt_date(end.isoformat())}. Coverage window {fmt_date(start.isoformat())} to {fmt_date(end.isoformat())}.", "",
+         f"Run date {fmt_date(end.isoformat())}. {'Reactive run.' if mode == 'reactive' else 'Planned cycle.'} "
+         f"Coverage window {fmt_date(start.isoformat())} to {fmt_date(end.isoformat())}.", "",
          "## The situation as given", "", data.get("situation", ""), ""]
     if data.get("open_issue") or neg:
         L += ["## Open issue", ""]
         if data.get("open_issue"):
             L += ["An issue is open. No proactive pitching until it is resolved, and every pitch carries the holding line.", ""]
         L += [f"Holding line. {data.get('holding_line') or '[to be agreed with the client before any pitch]'}", ""]
+        ip = data.get("issue_protocol") or {}
+        L += [f"Media contact. {ip.get('contact') or '[one named client contact for every media enquiry, to be agreed]'}"]
+        if ip.get("paused"):
+            L += ["Paused until the client lifts it. " + "; ".join(ip["paused"]) + "."]
+        L += [""]
+    peers = [f for f in data.get("facts", []) if f.get("kind") == "peer_check"]
+    L += ["## Peer check", ""]
+    L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}" for f in peers] or \
+         ["[No peer check recorded. Check what named peers have and have not announced before any claim of being first or only.]"]
+    L += [""]
     L += ["## Facts on the public record", ""]
-    for f in data.get("facts", []):
+    for f in [f for f in data.get("facts", []) if f.get("kind") != "peer_check"]:
         flag = "" if f.get("approved") else " (not yet confirmed by the client)"
         L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}{(', ' + fmt_date(f['date'])) if f.get('date') else ''}{flag}"]
     L += ["", f"## Coverage in the window ({len(inside)} pieces, {len(neg)} negative)", ""]
@@ -60,6 +74,24 @@ def build(data, days):
     if undated:
         L += ["", "Undated coverage, check the date before use", ""]
         L += [f"{c['id']}. {c['outlet']}. {c['title']} {c['url']}" for c in undated]
+    risky = [c for c in inside if c.get("query_risk")]
+    if risky:
+        L += ["", "## Likely to turn into a media query", ""]
+        L += [f"{c['id']}. {c['outlet']}, {fmt_date(c['date'])}. {c['title']}. {c.get('query_risk') if isinstance(c.get('query_risk'), str) else ''}".rstrip() for c in risky]
+    msgs = data.get("messages", [])
+    if msgs:
+        L += ["", "## Key messages", ""] + [f"{m['id']}. {m['text']}" for m in msgs]
+    ahead = []
+    for h in data.get("hooks", []):
+        try:
+            d = dt.date.fromisoformat(h["date"][:10])
+        except (KeyError, ValueError):
+            continue
+        if end <= d <= end + dt.timedelta(days=120):
+            ahead.append((d, h))
+    if ahead:
+        L += ["", "## Public moments in the next 120 days", ""]
+        L += [f"{h['id']}. {fmt_date(d.isoformat())}, {h['name']}. {h['relevance']}" for d, h in sorted(ahead, key=lambda x: x[0])]
     qs = data.get("client_questions", [])
     if qs:
         L += ["", "## Questions for the client", ""] + [f"{i + 1}. {q}" for i, q in enumerate(qs)]
