@@ -25,6 +25,7 @@ For each cycle, in a work folder you name.
 | File | What it is |
 |---|---|
 | `brief.md` | The situation brief. The company's facts with sources, coverage newest first, the risk scan, the peer check, the spokesperson's standing, key messages and public moments |
+| `outreach.json` | The cycle itself, which every other file is built from. Attach it to a new chat to carry on the cycle |
 | `tracker.xlsx` | Ranked targets with every score visible and the full case for each, plus coverage, angles, facts, messages, voices, public moments, pitches and questions for the client |
 | `pitches.docx` | Every pitch with its target, the piece it responds to, why this reporter, the holding line where an issue is open, unconfirmed text highlighted yellow, a draft marking and page numbers |
 | `plan.md` | The outreach plan in reading order, which Claude can turn into a deck or a doc |
@@ -82,7 +83,9 @@ The skill flags these as questions rather than guessing them. The client's media
 
 ## Installing
 
-### In Claude on the web, desktop or mobile
+You do not need Claude Code. The skill runs in an ordinary Claude chat on the web, desktop or mobile app, and every script runs in Claude's own code sandbox, so nothing is installed on your computer. Claude Code is only another way to run it.
+
+### In Claude chat (web, desktop or mobile)
 
 1. Get the package. Either download `media-outreach.skill` from a Claude conversation, or build it from this repo.
 
@@ -103,11 +106,24 @@ The skill flags these as questions rather than guessing them. The client's media
 
 A skill you upload is private to your account. On a Team or Enterprise plan you can share it from Customize, then Skills, once an owner has turned sharing on.
 
-Skills turned on in your Claude account also load in Claude Code when you sign in with the same account.
+Skills turned on in your Claude account also load in Claude Code when you sign in with the same account, so one upload covers both.
 
-### In Claude Code only
+### Running it in Claude chat, and how it differs from Claude Code
 
-Copy the skill folder into your personal skills folder, so it loads in every project.
+| | Claude chat | Claude Code |
+|---|---|---|
+| Install | Upload the zip once. Nothing on your computer | Copy the folder and install the Python packages, or sign in with the account the skill was uploaded to |
+| Python packages | Already in Claude's sandbox | `pip install python-docx openpyxl requests` |
+| Reading articles | Firecrawl connector first, then Claude's web search, then Claude in Chrome for pages you can open yourself. The sandbox cannot fetch most websites directly, so `fetch_page.py` direct fetch does not run | Firecrawl, then direct fetch from your machine, then Chrome, then web search |
+| Where the cycle lives | Inside the one conversation | In a folder on your computer |
+| Carrying on later | Claude sends `outreach.json` with the review pack. Attach it to a new chat, say "carry on this outreach cycle", and Claude picks up where it left off | Point Claude at the same folder |
+| Monthly reruns | A scheduled task, set up from the chat | The same |
+
+In chat, keep the latest `outreach.json` Claude sends. It is the whole cycle (facts, coverage, angles, targets and their cases, pitches, follow-ups and results), and `tracker.xlsx` and the Word files are built from it. Claude sends a fresh copy whenever the tracker changes. If you work in a Claude Project, you can save it to the Project's files so every chat in the Project can use it.
+
+### In Claude Code (optional)
+
+If you already uploaded the skill in Claude chat, it loads in Claude Code when you sign in with the same account, and you only need the Python packages below. Otherwise, copy the skill folder into your personal skills folder, so it loads in every project.
 
 ```bash
 git clone https://github.com/andy-digi/media-outreach-skill.git

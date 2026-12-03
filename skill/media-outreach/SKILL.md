@@ -37,6 +37,8 @@ Then create the cycle's working folder and tracker.
 python3 SCRIPTS/tracker.py init WORKDIR --company "NAME" --situation "WHAT THE USER SHARED" --languages en,zh --market SG --mode planned --type spokesperson,human
 ```
 
+If the user attaches an `outreach.json` from an earlier conversation, do not init. Copy it into a new WORKDIR as `outreach.json`, run `tracker.py check WORKDIR` and `tracker.py due WORKDIR`, and carry on from the first step that is not done.
+
 Set up a task list with the seven steps and a final check, and tick each off as it finishes.
 
 Then check once whether Firecrawl is available. Look for `firecrawl_search` and `firecrawl_scrape` among the session's tools, loading them with ToolSearch "firecrawl" if they are deferred. If they are there, Firecrawl is the primary tool for every search and every page read in the cycle. If they are not, use the secondary route in `references/tools.md` for the whole cycle (WebSearch for search; direct fetch, then the user's browser, then WebFetch for pages) and tell the user in one line that the run is without Firecrawl. If a Firecrawl call fails twice for one page or query, use the secondary route for that item only and carry on with Firecrawl for the rest.
@@ -103,7 +105,7 @@ Fix every MUST and every SHOULD that is not a deliberate placeholder, then run i
 python3 SCRIPTS/tracker.py check WORKDIR && python3 SCRIPTS/build_pack.py WORKDIR
 ```
 
-This writes `tracker.xlsx` (ranked targets with scores, formats and offers visible, coverage, angles, facts, key messages, voices, public moments, pitches, client questions), `pitches.docx` (each pitch with its target and source, the holding line, placeholders highlighted yellow, draft marking and page numbers) and `plan.md` (the plan in the order of the sample deck). Send the user `tracker.xlsx` and `pitches.docx` with SendUserFile. If the user wants a deck or a shared doc, build it from `plan.md` in the artifact type they ask for.
+This writes `tracker.xlsx` (ranked targets with scores, formats and offers visible, coverage, angles, facts, key messages, voices, public moments, pitches, client questions), `pitches.docx` (each pitch with its target and source, the holding line, placeholders highlighted yellow, draft marking and page numbers) and `plan.md` (the plan in the order of the sample deck). Send the user `tracker.xlsx`, `pitches.docx` and `outreach.json` with SendUserFile, and say in one line that `outreach.json` is the file to attach in a new conversation to carry on the cycle. In a chat the work folder does not outlast the conversation. Send `outreach.json` again whenever the tracker changes after that (follow-ups, results, outcomes). If the user wants a deck or a shared doc, build it from `plan.md` in the artifact type they ask for.
 
 When an interview is agreed, set the interview details and likely questions on the target and build the spokesperson's briefing book with `python3 SCRIPTS/briefing.py WORKDIR --target T1`.
 
