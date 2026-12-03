@@ -56,17 +56,35 @@ pip install python-docx openpyxl requests
 
 `python-docx` builds the Word files and `openpyxl` the spreadsheet. `requests` is optional; `fetch_page.py` falls back to the standard library without it.
 
-### A way to read the web
+### Firecrawl (recommended)
 
-The research needs search and page reading. The skill uses the first of these that is available, and says which it used.
+Firecrawl is how the skill searches the web and reads articles. It returns each page's metadata, which is where the byline and publication date come from, so the research is reliable only with it. The skill still runs without it (see the fallbacks below), but more bylines come back marked "to confirm".
+
+**Plan.** The free plan is enough. It gives 1,000 credits a month, refreshed monthly, with no credit card. A search costs 2 credits and reading one article costs 1, so the free plan covers 500 searches or 1,000 articles a month. A full cycle (brief, targets with their cases, and a few retries) used about 40 credits in testing, so the free plan covers roughly 20 cycles a month. Unused free credits do not roll over. Move to the Hobby plan only if you run many cycles a month or several people share one account.
+
+**Sign up.**
+
+1. Go to [firecrawl.dev](https://www.firecrawl.dev) and sign up with Google, GitHub or an email address. New accounts start on the free plan.
+2. Nothing else is needed for Claude chat. For a terminal or scheduled run outside Claude chat, copy your API key from the dashboard at [firecrawl.dev/app/api-keys](https://www.firecrawl.dev/app/api-keys).
+
+**Add Firecrawl to Claude.**
+
+1. In Claude, open the [Firecrawl connector page](https://claude.ai/directory/connectors/firecrawl) (or search for Firecrawl in Customize, then Connectors).
+2. Click Connect. Claude opens Firecrawl in your browser. Sign in, choose your team, and approve access. You do not paste an API key.
+3. In a chat, click the + button at the bottom left, open Connectors, and check Firecrawl is turned on.
+
+In Claude Code, the connector loads from your Claude account when you sign in with the same account. To add it to Claude Code on its own instead, run `claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth`, then finish the sign-in from `/mcp`.
+
+To check it works, ask Claude in a chat to "search the web with Firecrawl for [any recent news story]". The reply should show Firecrawl tool calls.
+
+**Without Firecrawl.** The skill falls back in this order and says which route it used.
 
 | Route | What it needs | Notes |
 |---|---|---|
-| Firecrawl (recommended) | The Firecrawl connector added to Claude | Best for bylines and dates, since it returns page metadata. Uses Firecrawl credits |
-| Web search and fetch | Claude's built-in web search | Works everywhere. Bylines read this way are always marked "to confirm" |
-| Direct fetch | Claude Code on your own machine | `fetch_page.py` reads the page itself and catches redirects |
+| Claude's web search and fetch | Nothing extra | Works everywhere. Bylines read this way are always marked "to confirm" |
+| Direct fetch | Claude Code on your own machine | `fetch_page.py` reads the page itself and catches redirects. Does not run in Claude chat |
 | Your browser | Claude in Chrome | For paywalled or blocked sites you can open yourself |
-| Firecrawl API | A `FIRECRAWL_API_KEY` environment variable | Only for scheduled or terminal runs where the connector is not available |
+| Firecrawl API | A `FIRECRAWL_API_KEY` environment variable | Only for terminal or scheduled runs where the connector is not added. Needs a Firecrawl account, so it is not a fallback for users without one |
 
 ### Optional connectors
 
@@ -102,7 +120,7 @@ You do not need Claude Code. The skill runs in an ordinary Claude chat on the we
 3. Open Customize, then Skills.
 4. Click the plus button, then Create skill, then Upload a skill, and choose the zip.
 5. Make sure the skill's toggle is on.
-6. Add the Firecrawl connector if you have it, and any optional connectors you want.
+6. Sign up for Firecrawl and add its connector (see Prerequisites), and any optional connectors you want.
 
 A skill you upload is private to your account. On a Team or Enterprise plan you can share it from Customize, then Skills, once an owner has turned sharing on.
 
@@ -114,7 +132,7 @@ Skills turned on in your Claude account also load in Claude Code when you sign i
 |---|---|---|
 | Install | Upload the zip once. Nothing on your computer | Copy the folder and install the Python packages, or sign in with the account the skill was uploaded to |
 | Python packages | Already in Claude's sandbox | `pip install python-docx openpyxl requests` |
-| Reading articles | Firecrawl connector first, then Claude's web search, then Claude in Chrome for pages you can open yourself. The sandbox cannot fetch most websites directly, so `fetch_page.py` direct fetch does not run | Firecrawl, then direct fetch from your machine, then Chrome, then web search |
+| Reading articles | Firecrawl connector first (recommended), then Claude's web search, then Claude in Chrome for pages you can open yourself. The sandbox cannot fetch most websites directly, so `fetch_page.py` direct fetch does not run | Firecrawl, then direct fetch from your machine, then Chrome, then web search |
 | Where the cycle lives | Inside the one conversation | In a folder on your computer |
 | Carrying on later | Claude sends `outreach.json` with the review pack. Attach it to a new chat, say "carry on this outreach cycle", and Claude picks up where it left off | Point Claude at the same folder |
 | Monthly reruns | A scheduled task, set up from the chat | The same |
