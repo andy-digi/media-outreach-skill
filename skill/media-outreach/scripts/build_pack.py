@@ -24,7 +24,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load  # noqa: E402
 
-STEPS = [("Brief", "AI pulls company releases and 90 days of coverage, negative included", "Person sets what can be said"),
+STEPS = [("Brief", "AI pulls company releases, 90 days of coverage on the company and the topic, and a risk scan", "Person sets what can be said"),
          ("Angles", "AI proposes angles from the product, the news, and each outlet's agenda", "Person picks two or three"),
          ("Find", "AI searches six months of bylines and records one relevant piece per target", ""),
          ("Rank", "Targets scored on fit, recency, audience, and language", ""),

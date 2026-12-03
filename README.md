@@ -1,6 +1,6 @@
 # media-outreach-skill
 
-A Claude skill for media and creator outreach. It runs one outreach cycle for a company, from story angles to a ranked list of reporters and creators to pitches in English and Chinese, and leaves everything in a tracker for a person to check before anything is sent.
+A Claude skill for any media and creator outreach, from spokesperson commentary, human stories and corporate news to launches, data stories, events, reactive work and issues. It runs one outreach cycle for a company, from story angles to a ranked list of reporters and creators to pitches in English and Chinese, and leaves everything in a tracker for a person to check before anything is sent.
 
 ## The method
 
@@ -28,6 +28,6 @@ A Claude skill for media and creator outreach. It runs one outreach cycle for a 
 | `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
 | `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the tools are not connected |
 
-`tests/run_cases.sh` runs every script on anonymised fixtures, covering the tracker checks, reactive mode, peer check, voices, exclusives, copy checks, the review pack, evaluation, and byline reading by every route. Run it from the repo root.
+`tests/run_cases.sh` runs every script on anonymised fixtures, covering the tracker checks, a planned spokesperson and human story cycle, reactive mode, peer check, voices, exclusives, copy checks, the review pack, evaluation, and byline reading by every route. Run it from the repo root.
 
 `docs/case-study-test.md` records the test against thirteen past campaigns, described by type only, and what each changed in the skill.

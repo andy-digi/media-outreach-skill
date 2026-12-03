@@ -35,13 +35,49 @@ Pitch the follow-up questions. List what the reporter will ask next (how, with w
 
 ## Choose the variant
 
+Pick by the type of outreach and what the target has just written.
+
+| Type | Usual variant |
+|---|---|
+| spokesperson | Spokesperson pitch, or reactive commentary pitch when the reporter's recent piece is the peg |
+| human | Human story pitch |
+| corporate | Corporate news pitch, or feature pitch for a profile |
+| launch | Launch and review pitch |
+| data | Data pitch, or background pitch for a columnist |
+| event | Event invitation |
+| reactive | Reactive pitch to a running story |
+| issue | No pitch while the issue is open. Holding line and response lines only |
+| any, for podcasts, channels and newsletters | Creator note |
+
 Feature pitch, when the aim is an interview, profile or feature built around the company's own news.
 
-Reactive commentary pitch, when the reporter has just covered a story the company can add to. This is the default when the target's recent piece is the peg.
+Reactive commentary pitch, when the reporter has just covered a story the company can add to.
 
 Background pitch, when the aim is a conversation that may lead to coverage later, often with a columnist or senior correspondent.
 
-Creator note, for podcasts, video channels and newsletters.
+## Spokesperson pitch
+
+For placing an expert on a story angle a desk is already covering or will cover. Open on the debate the reporter is in, then the view the spokesperson holds that no one quoted so far has put, in one sentence. Then who they are, in one clause that says why they can speak to this (from their standing, not their title alone), and two or three points they can make, each with the evidence behind it. Offer the format (interview, comment by a set time, a byline if the outlet takes them). Keep it under 250 words. A spokesperson with no distinct view is not ready to pitch; go back to the client for one.
+
+## Human story pitch
+
+For a person whose experience carries the story. Open on the person's situation in one or two sentences, described without private details and without their name until the reporter agrees. Then what their experience shows that the numbers alone do not, and the evidence or programme behind it. State what the person has agreed to (named or pseudonym, photographed, on camera) and that consent and details will be confirmed again at the fact check. Offer the company's spokesperson as context, not as the lead. Feature, lifestyle and broadcast desks are the usual home.
+
+## Corporate news pitch
+
+For results, milestones, funding, partnerships, appointments and community work. Lead with the number or the fact a business desk will headline, then what it compares with (last year, peers, the market), then the one implication for customers, staff or the sector. Offer the executive for a short interview on the implication, not the announcement. Respect embargoes and results-day rules. Keep it under 200 words. A community or sustainability story needs a person or a measured result in the first two lines, or it reads as a notice.
+
+## Data pitch
+
+For a survey, index or research paper. Lead with the finding that overturns an assumption, stated for one person ("most say they would leave for a while, few would leave for good"), not the headline percentage alone. Give the sample, method and date in one line. Offer the desk a person inside the data and the spokesperson who can explain the method. If the subject is sensitive, recast it for the desk where it is not, and say which desk the pitch is written for. Sound out a correspondent before release where the finding needs time.
+
+## Launch and review pitch
+
+Lead with the gap the competitor check found, not the feature list. Offer the product before the event, with an embargo, and give tier one titles the same first look. Say what the reviewer can test themselves and how. Trade titles get the specialist and the detail their readers judge on.
+
+## Event invitation
+
+Lead with who the guest will meet and what they will see that they cannot get elsewhere, then the date, time, place, access rules and RSVP date. One paragraph on the news the event carries. Confirm the date with speakers and the venue before sending.
 
 ## Feature pitch
 

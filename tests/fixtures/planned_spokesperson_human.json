@@ -1,0 +1,23 @@
+{
+ "_note": "Anonymised test fixture for a planned, non-crisis cycle: a spokesperson on a topic, plus a human story. All names and URLs are invented.",
+ "facts": [
+  {"text": "Example Foundation's return-to-work programme has supported 120 people since January.", "source": "https://example-foundation.sg/newsroom/programme-update", "date": "2026-10-01", "approved": true},
+  {"text": "The Head of Programmes has spoken on workplace adjustments in two interviews and one panel in 2026, arguing that small changes in the first month decide whether people stay.", "source": "https://example-news.sg/2026/05/01/workplace-adjustments; https://example-conf.sg/2026/panel", "date": "2026-05-01", "kind": "standing"},
+  {"text": "A national workplace fairness consultation closes on 15 January 2027.", "source": "https://www.example.gov.sg/consultation", "date": "2026-11-20"}
+ ],
+ "coverage": [
+  {"title": "Employers weigh flexible work after illness", "outlet": "The Straits Times", "author": "Example Reporter D", "url": "https://www.straitstimes.com/example/flexible-work-after-illness", "date": "2026-11-25", "tone": "neutral", "summary": "Employers on adjustments for staff returning after long illness."}
+ ],
+ "angles": [
+  {"title": "The first month back decides whether people stay", "rests_on": ["F1", "F2"], "best_fit": "Workplace and features desks", "timing": "Ahead of the consultation closing", "desk": "features", "risk": false}
+ ],
+ "messages": [{"text": "Small adjustments in the first month decide whether people stay.", "proof": ["F2"]}],
+ "voices": [{"name": "Participant B (pseudonym)", "story": "Returned to work in March after a year away", "consent": "yes", "client_vetted": true, "pseudonym": true, "formats": ["print"], "source": "client programme team"}],
+ "hooks": [{"name": "Workplace fairness consultation closes", "date": "2027-01-15", "relevance": "The programme's evidence speaks to the consultation's questions", "source": "https://www.example.gov.sg/consultation"}],
+ "targets": [
+  {"type": "journalist", "name": "Example Reporter D", "outlet": "The Straits Times", "beat": "Workplace and manpower", "language": "en", "format": "print", "tier": "tier1", "offer": ["interview", "voice"], "recent_piece": {"title": "Employers weigh flexible work after illness", "url": "https://www.straitstimes.com/example/flexible-work-after-illness", "date": "2026-11-25"}, "byline_confirmed": true, "angle": "A1", "mode": "proactive", "fit": 5, "fit_reason": "Wrote on employer adjustments last week", "audience": 5, "audience_reason": "National readership", "contact_source": "client media list"}
+ ],
+ "pitches": [
+  {"target_id": "T1", "language": "en", "subject": "Why the first month back at work decides whether people stay", "body": "Dear [first name],\n\nYour report last week asked how employers adjust work for staff returning after a long illness. Example Foundation's Head of Programmes has a view from 120 people supported since January, which is that small changes in the first month decide whether people stay.\n\nOne participant, who returned to work in March after a year away, has agreed to speak under a pseudonym and to be photographed, and her details will be confirmed again at your fact check.\n\nWith the workplace fairness consultation closing on 15 January, would an interview in the next two weeks suit you?\n\nBest regards,\nSam", "voices": ["V1"], "why": "Answers her own reporting with a spokesperson view and a person."}
+ ]
+}

@@ -4,26 +4,38 @@ All research is dated to the run date and every finding carries a link. A findin
 
 ## Step 1. The situation brief
 
-Start from what the user shared. Then search, in this order, and record each result in the tracker.
+Start from what the user shared and settle the type of outreach, because it decides what the research has to find. A cycle can be more than one type.
 
-1. The company's own newsroom, press releases on wire services (PR Newswire, Business Wire, GlobeNewswire), and its official social accounts for the last 12 months. Record funding, launches, client names, volumes and leadership as facts with their source and date.
-2. Coverage in the last 90 days, negative included. Search the company name with and without its product names, then with "hack", "breach", "lawsuit", "regulator", "fine", "outage", "layoffs" and "investigation". Read each piece in full before tagging its tone. A piece is negative if it reports harm, risk or criticism of the company, whatever its headline.
-3. The regulator and policy context in the company's market (for Singapore, MAS, IMDA, PDPC; for Hong Kong, SFC and HKMA). Recent consultations, guidelines and speeches are often the best second fact for a pitch.
-4. The company's positioning as it describes itself, and any difference between that and how the role, the brief or the user describes it. Record the difference as a client question.
+| Type | Use for | What the research must find |
+|---|---|---|
+| spokesperson | Commentary, thought leadership, an expert placed on a story angle | The news agenda on the topic now, who is writing it, the spokesperson's standing, and what they can say that no one quoted so far has said |
+| human | People features, customer, staff, patient or beneficiary stories | People inside the story who can speak, with consent, the evidence behind their experience, and the feature, lifestyle and broadcast desks that run people stories |
+| corporate | Results, milestones, funding, partnerships, appointments, sustainability or community work | The numbers and what they compare with, peer announcements, business and trade desks, and the timing (results season, embargo) |
+| launch | A product, service or programme launch, reviews | Competitor claims and the gap, reviewers and trade titles, and how the product reaches journalists before the launch |
+| data | A survey, report, index or research paper | The finding that overturns an assumption, the desk it belongs to (often not the obvious one), people inside the data, and correspondents to sound out before release |
+| event | A launch event, briefing, roundtable, site visit, conference | Access and accreditation rules, who each guest will meet, speakers to prepare, and the news the event can carry |
+| reactive | A decision during a running news event, or an inbound query | Reporters who covered the event in the last 72 hours, the peer check, and who answers follow-ups |
+| issue | A complaint, incident, regulatory matter or leadership change | The facts that can be shared, the holding line, the issue protocol, and who has already reported |
 
-5. A peer and competitor check. Name three to five peers and check what each has and has not announced on the same subject, with links. Record the result as a fact with `"kind": "peer_check"`, for example "Of three named peers checked on 3 March, none had announced similar cover". A gap a peer cannot claim is often the sharpest news point, and no pitch may say first, only or ahead of peers without this fact.
-6. Public moments ahead. Budgets, consultations and their closing dates, national strategies, parliamentary sittings, awareness days and months, industry conferences, and results seasons in the next four months. Record each as a hook with its date, why it matters to the story and its source. An ask tied to a public decision travels further than an ask on its own.
+Then search, in this order, and record each result in the tracker. Steps 1 to 4 run for every type; 5 to 9 run as the type needs.
+
+1. The company's own newsroom, press releases on wire services (PR Newswire, Business Wire, GlobeNewswire), and its official social accounts for the last 12 months. Record launches, results, funding, partnerships, appointments, programmes, client names and leadership as facts with their source and date.
+2. Coverage of the company and of the topic in the last 90 days. Search the company name with and without its product names, then the topic of the story without the company name, to find who is writing on it now and what they argued. Read each piece in full and tag its tone (positive, neutral or negative). Most cycles are about what the company wants to say, so this is where angles and targets come from.
+3. A short risk scan before anything is pitched, for every type. Search the company name with "complaint", "lawsuit", "regulator", "fine", "breach", "outage", "layoffs" and "investigation" over the last 12 months. A piece is negative if it reports harm, risk or criticism of the company, whatever its headline. Most scans find nothing; when one finds a live matter, it changes the timing and the holding line, so it is never skipped.
+4. The context the story sits in. Regulator and policy moves (for Singapore, MAS, IMDA, PDPC, MOH, MOM; for Hong Kong, SFC and HKMA), industry data, and what the company's market is debating. These are often the best second fact for a pitch. Record any difference between how the company describes itself and how the brief describes it as a client question.
+5. A peer and competitor check. Name three to five peers and check what each has and has not announced on the same subject, with links. Record the result as a fact with `"kind": "peer_check"`, for example "Of three named peers checked on 3 March, none had announced a similar programme". A gap a peer cannot claim is often the sharpest news point, and no pitch may say first, only or ahead of peers without this fact. Required for corporate, launch and reactive work.
+6. Public moments ahead. Budgets, consultations and their closing dates, national strategies, parliamentary sittings, awareness days and months, industry conferences, and results seasons in the next four months. Record each as a hook with its date, why it matters to the story and its source. An ask tied to a public moment travels further than an ask on its own.
 7. Key messages. Three or four, each proved by facts in the tracker (`proof`). They stay fixed across markets and desks; the emphasis changes by desk. They are what step 7 measures.
-8. The spokesperson's standing. Search the named spokesperson's past interviews, quotes, bylines, talks and public posts from the last two years. Record the topics where they already have standing, so the pitch offers them on those topics. If no spokesperson is named, list the role the story needs (a senior voice who can answer follow-up questions on eligibility, numbers or method) as a client question.
-9. Voices from inside the story. A finding becomes real for a reader when one person shows what it means. Ask the client, or search the client's own published case studies and testimonials, for customers, users, staff or beneficiaries who could speak. Record each as a voice with the story they can tell, the formats they would do (on camera, photographed, named, pseudonym), consent status and whether the client has vetted them. Never approach a person directly and never find people through private channels.
+8. The spokesperson's standing. Search the named spokesperson's past interviews, quotes, bylines, talks and public posts from the last two years. Record the topics where they already have standing and the views they have already put on record, so the pitch offers them on those topics and with a point of view no one quoted so far has made. If no spokesperson is named, list the role the story needs as a client question. Required for spokesperson work.
+9. Voices from inside the story. A finding becomes real for a reader when one person shows what it means. Ask the client, or search the client's own published case studies and testimonials, for customers, users, staff or beneficiaries who could speak. Record each as a voice with the story they can tell, the formats they would do (on camera, photographed, named, pseudonym), consent status and whether the client has vetted them. Never approach a person directly and never find people through private channels. Required for human work, and worth looking for in every type.
 
-If any coverage reports an incident still under review, set `open_issue` true and draft a holding line from the company's or outlets' own words. Proactive pitches are then marked hold.
+If the risk scan or any coverage shows an incident still under review, set `open_issue` true and draft a holding line from the company's or outlets' own words. Proactive pitches are then marked hold until the client lifts it.
 
 Tag any coverage likely to turn into a media query for the client with `"query_risk"` and one line on why. The brief lists these together so the client can prepare lines before the call comes.
 
 ## Step 2. Angles
 
-Propose three angles, each resting on at least two facts from the tracker. For each, record the best-fit audience, the timing and the risk. One angle should carry the brand, one should give business or markets desks figures, and any angle touching an open issue is marked risk and left for leadership. An angle that recasts the subject for a different desk often works better than the obvious one. Data on a sensitive subject can become a work or lifestyle story, and a product story can become a story about the people who use it. Record which desk each angle is written for. Then stop and ask the user to pick two or three, unless the run is unattended, in which case pick the two lowest-risk angles and say so.
+Propose three angles, each resting on at least two facts from the tracker. For each, record the best-fit audience, the timing and the risk. Spread them where the facts allow, for example one that carries the brand or the spokesperson's view, one that gives business desks figures, and one led by a person. Any angle touching an open issue is marked risk and left for leadership. An angle that recasts the subject for a different desk often works better than the obvious one. Data on a sensitive subject can become a work or lifestyle story, and a product story can become a story about the people who use it. Record which desk each angle is written for. Then stop and ask the user to pick two or three, unless the run is unattended, in which case pick the two lowest-risk angles and say so.
 
 ## Step 3. Finding journalists in detail
 
@@ -54,15 +66,19 @@ Pre-briefing. For a launch or a paper, list two or three reporters to meet befor
 
 Reporters move. If the latest piece found is older than six months, look for a newer byline at the same outlet or elsewhere before keeping the target. Recency is scored automatically.
 
-## Outlets to search by market
+## Outlets to search, by desk
 
-These are starting points. Search for the reporter, not the outlet.
+These are starting points for Singapore and the region. Search for the reporter and the desk, not the outlet, and check the outlet's current desks before relying on this list.
 
-Singapore, English. The Business Times, The Straits Times, CNA, The Edge Singapore, Tech in Asia, DealStreetAsia, e27, Fintech News Singapore, TNGlobal, Business Insider (Asia).
-Singapore and region, Chinese. Lianhe Zaobao, Zaobao finance desk, and for Greater China audiences, Caixin, Wall Street CN (华尔街见闻), PANews and Odaily for crypto.
-Regional and global finance. Bloomberg, Reuters, Financial Times, Nikkei Asia, South China Morning Post.
-Crypto and digital assets. CoinDesk, The Block, Blockworks, Blockhead, DL News, Decrypt, Forkast.
-AI and technology. Tech in Asia, Rest of World, The Information, and the technology desks of the outlets above.
+News, English. The Straits Times, CNA, TODAY, Mothership, The Independent Singapore.
+News, other languages. Lianhe Zaobao, Shin Min Daily News and 8world (Chinese), Berita Harian (Malay), Tamil Murasu (Tamil).
+Broadcast and radio. Mediacorp Channel 5, Channel 8, Channel U, CNA, Suria and Vasantham; CNA938, Money FM 89.3, ONE FM 91.3, Kiss92, Capital 958 and Love 972.
+Business and markets. The Business Times, The Edge Singapore, Bloomberg, Reuters, Financial Times, Nikkei Asia, South China Morning Post, DealStreetAsia.
+Features, lifestyle and people stories. The Straits Times Life and Sunday features, CNA Lifestyle and CNA Insider, The Peak, Her World, Female, Men's Folio, The Smart Local, Honeycombers.
+Health, education and social issues. The Straits Times health and education desks, CNA TODAY, Mothership, and the community and family desks of the Chinese and Malay titles.
+Technology and startups. Tech in Asia, e27, TNGlobal, DealStreetAsia, Rest of World, and the technology desks of the outlets above.
+Opinion and commentary. The Straits Times Opinion, CNA Commentary, The Business Times Opinion, Lianhe Zaobao 言论, and regional op-ed pages for spokesperson work.
+Trade and vertical titles. Find these per sector by searching the sector and "magazine", "news" or "journal", for example insurance, banking and fintech, retail, property, logistics, healthcare, HR, marketing, and digital assets.
 
 ## Creators and industry voices
 

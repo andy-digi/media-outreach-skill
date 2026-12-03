@@ -1,12 +1,12 @@
 # The outreach workflow
 
-This is the method the skill follows. It came from a working outreach sample built in December 2026. Each cycle runs monthly. AI does the research and first drafts, and a person makes every call that carries risk.
+This is the method the skill follows. It came from a working outreach sample built in December 2026, and covers any media outreach, from spokesperson commentary, human stories and corporate news to launches, data stories, events, reactive work and issues. A planned cycle runs monthly. AI does the research and first drafts, and a person makes every call that carries risk.
 
 ## The seven steps
 
 | Step | What happens | Who decides |
 |---|---|---|
-| 01 Brief | Pull the company's releases and 90 days of coverage, negative included | A person sets what can and cannot be said this cycle |
+| 01 Brief | Pull the company's releases, 90 days of coverage on the company and the topic, and a risk scan | A person sets what can and cannot be said this cycle |
 | 02 Angles | Propose story angles from the product, the news, and each outlet's recent agenda | A person picks two or three |
 | 03 Find | Search six months of bylines and channels, and record one recent relevant piece per target with its link | |
 | 04 Rank | Score each target on fit, recency, audience, and language | |

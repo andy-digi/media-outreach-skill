@@ -41,4 +41,12 @@ echo "== 8. browser route (expect: snippet confirmed, redirect blank)"
 python3 $S/fetch_page.py --from-browser tests/fixtures/browser/snippet-output.json --requested https://example-news.sg/2025/05/08/ceo-qa --outdir $W/pages >/dev/null
 python3 $S/fetch_page.py --from-browser tests/fixtures/browser/redirected.json --requested https://example-news.sg/the-story-asked-for --outdir $W/pages >/dev/null
 python3 $S/extract_meta.py $W/pages/*.json | python3 -c "import json,sys;[print(r['url'][-30:],'|',r['author'] or '(blank)','|','confirmed' if r['byline_confirmed'] else 'to confirm') for r in json.load(sys.stdin)]"
+echo "== 9. planned spokesperson and human story cycle (expect a pass, a balanced brief and a clean risk scan)"
+F2=tests/fixtures/planned_spokesperson_human.json
+W2=$(mktemp -d)/planned
+python3 $S/tracker.py init $W2 --company "Example Foundation" --situation "Place the Head of Programmes on return to work, with a participant's story" --market SG --run-date 2026-12-03 --type spokesperson,human >/dev/null
+for sec in facts coverage angles messages voices hooks targets pitches; do python3 -c "import json,sys;json.dump(json.load(open('$F2'))['$sec'],sys.stdout,ensure_ascii=False)" > $W2/_$sec.json; python3 $S/tracker.py add $W2 $sec --file $W2/_$sec.json >/dev/null; done
+python3 $S/tracker.py check $W2
+python3 $S/brief.py $W2 | sed -n '3,9p;/## Risk scan/,/^$/p' | sed '/^$/d' | head -12
+python3 $S/lint_copy.py --workdir $W2
 echo "WORKDIR=$W"

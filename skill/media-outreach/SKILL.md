@@ -1,6 +1,6 @@
 ---
 name: media-outreach
-description: Runs a media and creator outreach cycle from a situation or story the user shares, planned or reactive. Researches the company's position, coverage, peers and public moments, proposes story angles, finds and ranks named journalists and creators from their recent work, drafts pitches in English and Chinese for review, and evaluates coverage afterwards. Use when the user asks for an outreach plan, a media list, pitch targets, journalist research, a reactive response to a running story, or pitches for a company, launch or issue, or types /media-outreach.
+description: Runs any media and creator outreach from a situation or story the user shares, planned or reactive, including spokesperson commentary, human stories, corporate news, launches, data stories, events and issues. Researches the company's position, coverage, peers and public moments, proposes story angles, finds and ranks named journalists and creators from their recent work, drafts pitches in English and Chinese for review, and evaluates coverage afterwards. Use when the user asks for an outreach plan, a media list, pitch targets, journalist research, a reactive response to a running story, or pitches for a company, launch or issue, or types /media-outreach.
 ---
 
 # Media and creator outreach
@@ -9,7 +9,7 @@ One cycle runs seven steps. Claude does the research and first drafts for steps 
 
 | Step | What happens | Who decides |
 |---|---|---|
-| 01 Brief | Pull the company's releases and 90 days of coverage, negative included | A person sets what can be said |
+| 01 Brief | Pull the company's releases, 90 days of coverage on the company and the topic, and a risk scan | A person sets what can be said |
 | 02 Angles | Propose angles from the product, the news, and each outlet's agenda | A person picks two or three |
 | 03 Find | Search six months of bylines and record one relevant piece per target | |
 | 04 Rank | Score targets on fit, recency, audience, and language | |
@@ -21,19 +21,20 @@ Read `references/tools.md` for every tool call and script, `references/research.
 
 ## Input
 
-The user shares a situation or a story: a company and what is happening (a launch, a funding round, an issue, a policy change), or a story they want told. Settle four things from it, and ask in one message only for what cannot be found by research.
+The user shares a situation or a story: a company and what is happening (a launch, results, a funding round, an expert view on a topic, a person's story, a report, an event, an issue, a policy change), or a story they want told. Settle five things from it, and ask in one message only for what cannot be found by research.
 
 1. The company and its market (default Singapore).
-2. The goal of the cycle (launch coverage, reputation after an issue, thought leadership, a specific outlet).
-3. The languages the company can pitch in (default English, plus Chinese where the market reads Chinese).
-4. Anything the user already knows that is not public (launch date, spokesperson, what cannot be said).
+2. The type of outreach, one or more of spokesperson (commentary or an expert on a story angle), human (people stories), corporate (results, milestones, funding, partnerships, appointments, community work), launch, data (a survey or report), event, reactive, and issue. The table in `references/research.md` says what each type needs.
+3. The goal (coverage of a launch, a spokesperson's profile on a topic, a person's story told, a specific outlet).
+4. The languages the company can pitch in (default English, plus Chinese where the market reads Chinese).
+5. Anything the user already knows that is not public (launch date, spokesperson, what cannot be said).
 
 Then decide the mode. A planned cycle is the default. A reactive run is for a decision the company makes during a running news event, or an inbound media query, where the window is hours or days; see "Reactive runs" below.
 
 Then create the cycle's working folder and tracker.
 
 ```bash
-python3 SCRIPTS/tracker.py init WORKDIR --company "NAME" --situation "WHAT THE USER SHARED" --languages en,zh --market SG --mode planned
+python3 SCRIPTS/tracker.py init WORKDIR --company "NAME" --situation "WHAT THE USER SHARED" --languages en,zh --market SG --mode planned --type spokesperson,human
 ```
 
 Set up a task list with the seven steps and a final check, and tick each off as it finishes.
@@ -42,9 +43,9 @@ Then check once whether Firecrawl is available. Look for `firecrawl_search` and 
 
 ## Step 1. Brief, where the company stands
 
-Research as `references/research.md` describes. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Read each article into `WORKDIR/pages/` and run `extract_meta.py` on it so the author and date come from the page. Use Firecrawl where it is connected, and otherwise the fallback order in `references/tools.md` (direct fetch, then the user's browser, then a web fetch summary whose byline is always marked to confirm).
+Research as `references/research.md` describes, for the type of outreach. Most cycles are about what the company wants to say, so start from the company's own news and the coverage of the topic, and run the short risk scan before anything is pitched. Record each fact with its source and date (`tracker.py add WORKDIR facts`), and each piece of coverage with its outlet, author, date, tone and a one-line summary (`tracker.py add WORKDIR coverage`). Read each article into `WORKDIR/pages/` and run `extract_meta.py` on it so the author and date come from the page. Use Firecrawl where it is connected, and otherwise the fallback order in `references/tools.md` (direct fetch, then the user's browser, then a web fetch summary whose byline is always marked to confirm).
 
-Then, as `references/research.md` steps 5 to 9 set out, record the peer check (a fact with `"kind": "peer_check"`), the public moments ahead (`tracker.py add WORKDIR hooks`), three or four key messages each proved by facts (`add WORKDIR messages`), the spokesperson's standing, and any voices from inside the story that the client can offer (`add WORKDIR voices`, with consent and vetting). Tag coverage likely to become a media query with `query_risk`.
+Then, as `references/research.md` steps 5 to 9 set out for the type, record the peer check (a fact with `"kind": "peer_check"`), the public moments ahead (`tracker.py add WORKDIR hooks`), three or four key messages each proved by facts (`add WORKDIR messages`), the spokesperson's standing (a fact with `"kind": "standing"`), and any voices from inside the story that the client can offer (`add WORKDIR voices`, with consent and vetting). Tag coverage likely to become a media query with `query_risk`.
 
 If coverage reports an incident still under review, or leadership is changing, set `open_issue` true, a holding line drawn only from what the company or the outlets have said with the current status left as a placeholder, and `issue_protocol` with the one media contact, what is paused and the line (`references/compliance.md`). Record positioning differences and anything unclear as client questions.
 
@@ -84,7 +85,7 @@ It computes recency from the piece's date and language from the market, combines
 
 ## Step 5. Draft the pitches
 
-Read `references/pitch-writing.md` in full. For each of the top proactive targets (five by default), and for the top creator, choose the variant, write the two sentences (the story, and the assumption it overturns and for whom), then draft. A reporter whose recent piece is the peg gets the reactive commentary variant. Draft a Chinese pitch for each target that publishes in Chinese, written for the outlet. Draft the resolution statement outline for reactive targets, not a feature pitch.
+Read `references/pitch-writing.md` in full. For each of the top proactive targets (five by default), and for the top creator, choose the variant for the type of outreach (spokesperson, human story, corporate news, data, launch and review, event invitation, reactive, feature or creator note), write the two sentences (the story, and the assumption it overturns and for whom), then draft. A reporter whose recent piece is the peg gets the reactive commentary variant. Draft a Chinese pitch for each target that publishes in Chinese, written for the outlet. Draft the resolution statement outline for reactive targets, not a feature pitch.
 
 Lead each pitch on the concrete thing the desk will headline and place the frame inside it. Match the offer to the format. Offer a voice only once their consent is yes and the client has vetted them, and list their id in the pitch's `voices`. Every figure and claim must already be in the tracker facts, and a claim of first, only or ahead of peers needs the peer check. Unconfirmed mechanisms, dates, names and positioning go in [square brackets] marked for client confirmation and are added to the client questions. Record each pitch with its subject, body (paragraphs separated by blank lines), language, and a one-line `why` (`tracker.py add WORKDIR pitches`).
 

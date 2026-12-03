@@ -15,7 +15,16 @@ import argparse, datetime as dt, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from tracker import load  # noqa: E402
 
-ORDER = {"negative": 0, "neutral": 1, "positive": 2}
+NEEDS = {
+    "spokesperson": "the topic's news agenda, the spokesperson's standing (fact kind standing), and a view no one quoted so far has put",
+    "human": "voices with consent and client vetting, the evidence behind their experience, and feature and broadcast desks",
+    "corporate": "the numbers and what they compare with, a peer check, business and trade desks, and timing",
+    "launch": "a competitor gap from the peer check, reviewers and trade titles, and how the product reaches them first",
+    "data": "the finding that overturns an assumption, the desk it belongs to, and people inside the data",
+    "event": "access rules, who each guest meets, speaker briefings, and the news the event carries",
+    "reactive": "reporters on the story in the last 72 hours, a peer check, and who answers follow-ups",
+    "issue": "the facts that can be shared, the holding line, and the issue protocol",
+}
 
 
 def within(date, start, end):
@@ -40,18 +49,22 @@ def build(data, days):
     cov = data.get("coverage", [])
     inside = [c for c in cov if within(c.get("date"), start, end)]
     undated = [c for c in cov if within(c.get("date"), start, end) is None]
-    inside.sort(key=lambda c: (ORDER.get(c.get("tone"), 1), c.get("date", "")), reverse=False)
+    inside.sort(key=lambda c: c.get("date", ""), reverse=True)
     neg = [c for c in inside if c.get("tone") == "negative"]
 
     mode = data.get("mode", "planned")
+    types = data.get("types", []) or (["reactive"] if mode == "reactive" else [])
     L = [f"# Situation brief, {data['company']}", "",
          f"Run date {fmt_date(end.isoformat())}. {'Reactive run.' if mode == 'reactive' else 'Planned cycle.'} "
-         f"Coverage window {fmt_date(start.isoformat())} to {fmt_date(end.isoformat())}.", "",
+         f"Coverage window {fmt_date(start.isoformat())} to {fmt_date(end.isoformat())}.", ""]
+    if types:
+        L += ["Type of outreach. " + ", ".join(types) + ".", ""]
+        L += [f"For {t}, the research needs {NEEDS[t]}." for t in types if t in NEEDS] + [""]
+    L += [
          "## The situation as given", "", data.get("situation", ""), ""]
-    if data.get("open_issue") or neg:
+    if data.get("open_issue"):
         L += ["## Open issue", ""]
-        if data.get("open_issue"):
-            L += ["An issue is open. No proactive pitching until it is resolved, and every pitch carries the holding line.", ""]
+        L += ["An issue is open. No proactive pitching until it is resolved, and every pitch carries the holding line.", ""]
         L += [f"Holding line. {data.get('holding_line') or '[to be agreed with the client before any pitch]'}", ""]
         ip = data.get("issue_protocol") or {}
         L += [f"Media contact. {ip.get('contact') or '[one named client contact for every media enquiry, to be agreed]'}"]
@@ -59,18 +72,28 @@ def build(data, days):
             L += ["Paused until the client lifts it. " + "; ".join(ip["paused"]) + "."]
         L += [""]
     peers = [f for f in data.get("facts", []) if f.get("kind") == "peer_check"]
-    L += ["## Peer check", ""]
-    L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}" for f in peers] or \
-         ["[No peer check recorded. Check what named peers have and have not announced before any claim of being first or only.]"]
-    L += [""]
+    if peers or set(types) & {"reactive", "corporate", "launch"}:
+        L += ["## Peer check", ""]
+        L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}" for f in peers] or \
+             ["[No peer check recorded. Check what named peers have and have not announced before any claim of being first or only.]"]
+        L += [""]
+    standing = [f for f in data.get("facts", []) if f.get("kind") == "standing"]
+    if standing or "spokesperson" in types:
+        L += ["## Spokesperson standing", ""]
+        L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}" for f in standing] or \
+             ["[Not yet researched. Find the topics and views the spokesperson already has on record.]"]
+        L += [""]
     L += ["## Facts on the public record", ""]
-    for f in [f for f in data.get("facts", []) if f.get("kind") != "peer_check"]:
+    for f in [f for f in data.get("facts", []) if f.get("kind") not in ("peer_check", "standing")]:
         flag = "" if f.get("approved") else " (not yet confirmed by the client)"
         L += [f"{f['id']}. {f['text']} Source {f.get('source', '')}{(', ' + fmt_date(f['date'])) if f.get('date') else ''}{flag}"]
-    L += ["", f"## Coverage in the window ({len(inside)} pieces, {len(neg)} negative)", ""]
+    L += ["", f"## Coverage in the window ({len(inside)} pieces, newest first)", ""]
     for c in inside:
         by = f", {c['author']}" if c.get("author") else ""
         L += [f"{c['id']}. [{c.get('tone', '?')}] {c['outlet']}{by}, {fmt_date(c['date'])}. {c['title']}. {c.get('summary', '')} {c['url']}".rstrip()]
+    L += ["", "## Risk scan", ""]
+    L += ([f"{c['id']}. {c['outlet']}, {fmt_date(c['date'])}. {c['title']}" for c in neg]
+          or ["No negative coverage in the window. Nothing found changes the timing."])
     if undated:
         L += ["", "Undated coverage, check the date before use", ""]
         L += [f"{c['id']}. {c['outlet']}. {c['title']} {c['url']}" for c in undated]

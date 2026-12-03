@@ -42,7 +42,7 @@ US_SPELL = {"organize": "organise", "organization": "organisation", "recognize":
 OPENERS = ["Ultimately", "Whilst"]
 CJK = re.compile(r"[　-鿿]")
 # Claims that need a recorded peer check, and superlatives that need a source in the facts.
-FIRST_ONLY = re.compile(r"\b(the first|first to|first in|the only|only one to|no other|none of (?:its|the) (?:peers|rivals|competitors)|no peer|ahead of (?:its )?(?:peers|rivals))\b", re.I)
+FIRST_ONLY = re.compile(r"\b(the first (?:\w+ ){0,4}?(?:to|in (?:singapore|asia|the region|the world|the market|the industry)|of its kind)|first to|the only (?:\w+ ){0,4}?(?:to|that|which|in (?:singapore|asia|the region|the market))|only one to|no other|none of (?:its|the) (?:peers|rivals|competitors)|no peer|ahead of (?:its )?(?:peers|rivals))\b", re.I)
 SUPERLATIVE = re.compile(r"\b(leading|largest|biggest|best|unique|pioneer(?:ing)?|world[- ]class|market leader|unrivalled|unmatched)\b", re.I)
 ZH_FIRST_ONLY = re.compile(r"(首家|首个|第一家|唯一|领先|最大|最佳)")
 

@@ -3,6 +3,7 @@
 
 Usage
   tracker.py init  WORKDIR --company NAME --situation TEXT [--languages en,zh] [--market SG] [--mode planned|reactive]
+                                                       [--type spokesperson,human,corporate,launch,data,event,reactive,issue]
   tracker.py add   WORKDIR SECTION --json '{...}'      (SECTION: facts, coverage, angles, targets, pitches,
                                                         messages, voices, hooks, results)
   tracker.py add   WORKDIR SECTION --file items.json   (a list of objects)
@@ -43,6 +44,7 @@ FORMATS = {"print", "online", "tv", "radio", "podcast", "newsletter", "video", "
 TIERS = {"tier1", "trade", "vertical", "regional", "community"}
 OFFERS = {"interview", "exclusive", "data", "voice", "review_unit", "event_access", "byline", "briefing", "statement"}
 CONSENT = {"yes", "pending", "no"}
+TYPES_OUTREACH = {"spokesperson", "human", "corporate", "launch", "data", "event", "reactive", "issue"}
 TONES = {"positive", "neutral", "negative"}
 MODES = {"proactive", "reactive", "monitor"}
 TYPES = {"journalist", "creator", "voice"}
@@ -163,8 +165,19 @@ def problems(data):
         out.append("open_issue is set but there is no holding_line")
     if data.get("open_issue") and not (data.get("issue_protocol") or {}).get("contact"):
         out.append("open_issue is set but issue_protocol has no single media contact. Ask the client who answers media")
-    if data.get("mode") == "reactive" and not any(f.get("kind") == "peer_check" for f in data.get("facts", [])):
-        out.append("reactive mode needs a peer check fact (kind peer_check): what peers have or have not announced")
+    types = set(data.get("types", [])) | ({"reactive"} if data.get("mode") == "reactive" else set())
+    kinds = {f.get("kind") for f in data.get("facts", [])}
+    bad_types = types - TYPES_OUTREACH
+    if bad_types:
+        out.append(f"types {sorted(bad_types)} not in {sorted(TYPES_OUTREACH)}")
+    if types & {"reactive", "corporate", "launch"} and "peer_check" not in kinds:
+        out.append("this type of outreach needs a peer check fact (kind peer_check), what named peers have or have not announced")
+    if "spokesperson" in types and "standing" not in kinds:
+        out.append("spokesperson outreach needs the spokesperson's standing as a fact (kind standing), the topics and views they already have on record")
+    if "human" in types and not any(v.get("consent") == "yes" and v.get("client_vetted") for v in data.get("voices", [])):
+        out.append("human story outreach needs at least one voice with consent yes and client vetting before pitches go out")
+    if "issue" in types and not data.get("open_issue"):
+        out.append("issue outreach is set but open_issue is false. Set it, with the holding line and issue protocol")
     return out
 
 
@@ -175,6 +188,7 @@ def main():
     p.add_argument("--situation", required=True); p.add_argument("--languages", default="en")
     p.add_argument("--market", default="SG"); p.add_argument("--run-date", default=dt.date.today().isoformat())
     p.add_argument("--mode", choices=["planned", "reactive"], default="planned")
+    p.add_argument("--type", default="", help="comma list: " + ", ".join(sorted(TYPES_OUTREACH)))
     p = sub.add_parser("add"); p.add_argument("workdir"); p.add_argument("section", choices=SECTIONS)
     g = p.add_mutually_exclusive_group(required=True); g.add_argument("--json"); g.add_argument("--file")
     p = sub.add_parser("set"); p.add_argument("workdir"); p.add_argument("key"); p.add_argument("--json", required=True)
@@ -189,7 +203,8 @@ def main():
             sys.exit(f"{path(a.workdir)} already exists. Use add or set.")
         save(a.workdir, {"company": a.company, "situation": a.situation, "market": a.market,
                          "languages": [x.strip() for x in a.languages.split(",") if x.strip()],
-                         "run_date": a.run_date, "mode": a.mode, "open_issue": False, "holding_line": "",
+                         "run_date": a.run_date, "mode": a.mode,
+                         "types": [x.strip() for x in a.type.split(",") if x.strip()], "open_issue": False, "holding_line": "",
                          "issue_protocol": {}, "facts": [], "coverage": [], "angles": [], "targets": [],
                          "pitches": [], "messages": [], "voices": [], "hooks": [], "results": [],
                          "client_questions": []})
