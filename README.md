@@ -20,12 +20,12 @@ Every record lives in one tracker file per cycle. The tracker refuses a target w
 
 ## What you get
 
-For each cycle, in a work folder you name.
+For each cycle. In Claude chat these arrive as files in the conversation.
 
 | File | What it is |
 |---|---|
 | `brief.md` | The situation brief. The company's facts with sources, coverage newest first, the risk scan, the peer check, the spokesperson's standing, key messages and public moments |
-| `outreach.json` | The cycle itself, which every other file is built from. Attach it to a new chat to carry on the cycle |
+| `outreach.json` | The cycle itself, which every other file is built from. Keep the latest copy, and attach it to a new chat to carry on the cycle |
 | `tracker.xlsx` | Ranked targets with every score visible and the full case for each, plus coverage, angles, facts, messages, voices, public moments, pitches and questions for the client |
 | `pitches.docx` | Every pitch with its target, the piece it responds to, why this reporter, the holding line where an issue is open, unconfirmed text highlighted yellow, a draft marking and page numbers |
 | `plan.md` | The outreach plan in reading order, which Claude can turn into a deck or a doc |
@@ -34,143 +34,129 @@ For each cycle, in a work folder you name.
 
 What it will not do. Send any email or message, guess a byline or a contact address, use a personal email found through enrichment tools, invent a figure, or pitch while an issue is open.
 
-## Prerequisites
+## What you need
 
-### A Claude plan with skills and code execution
-
-The skill runs Python scripts, so it needs code execution. Skills are available on the Free, Pro, Max, Team and Enterprise plans.
-
-| Plan | Where to turn it on |
-|---|---|
-| Free, Pro, Max | Settings, then Capabilities. Turn on Code execution and file creation (called Create and edit files in the newer settings layout) |
-| Team, Enterprise | An owner turns on Code execution and file creation and Skills in Organization settings, under Plugins and skills, in the Policy tab |
-
-### Python packages
-
-On claude.ai the code execution sandbox already has these. In Claude Code on your own machine, install them once.
-
-```bash
-python3 --version          # 3.9 or later
-pip install python-docx openpyxl requests
-```
-
-`python-docx` builds the Word files and `openpyxl` the spreadsheet. `requests` is optional; `fetch_page.py` falls back to the standard library without it.
-
-### Firecrawl (recommended)
-
-Firecrawl is how the skill searches the web and reads articles. It returns each page's metadata, which is where the byline and publication date come from, so the research is reliable only with it. The skill still runs without it (see the fallbacks below), but more bylines come back marked "to confirm".
-
-**Plan.** The free plan is enough. It gives 1,000 credits a month, refreshed monthly, with no credit card. A search costs 2 credits and reading one article costs 1, so the free plan covers 500 searches or 1,000 articles a month. A full cycle (brief, targets with their cases, and a few retries) used about 40 credits in testing, so the free plan covers roughly 20 cycles a month. Unused free credits do not roll over. Move to the Hobby plan only if you run many cycles a month or several people share one account.
-
-**Sign up.**
-
-1. Go to [firecrawl.dev](https://www.firecrawl.dev) and sign up with Google, GitHub or an email address. New accounts start on the free plan.
-2. Nothing else is needed for Claude chat. For a terminal or scheduled run outside Claude chat, copy your API key from the dashboard at [firecrawl.dev/app/api-keys](https://www.firecrawl.dev/app/api-keys).
-
-**Add Firecrawl to Claude.**
-
-1. In Claude, open the [Firecrawl connector page](https://claude.ai/directory/connectors/firecrawl) (or search for Firecrawl in Customize, then Connectors).
-2. Click Connect. Claude opens Firecrawl in your browser. Sign in, choose your team, and approve access. You do not paste an API key.
-3. In a chat, click the + button at the bottom left, open Connectors, and check Firecrawl is turned on.
-
-In Claude Code, the connector loads from your Claude account when you sign in with the same account. To add it to Claude Code on its own instead, run `claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth`, then finish the sign-in from `/mcp`.
-
-To check it works, ask Claude in a chat to "search the web with Firecrawl for [any recent news story]". The reply should show Firecrawl tool calls.
-
-**Without Firecrawl.** The skill falls back in this order and says which route it used.
-
-| Route | What it needs | Notes |
+| | Needed for | Cost |
 |---|---|---|
-| Claude's web search and fetch | Nothing extra | Works everywhere. Bylines read this way are always marked "to confirm" |
-| Direct fetch | Claude Code on your own machine | `fetch_page.py` reads the page itself and catches redirects. Does not run in Claude chat |
-| Your browser | Claude in Chrome | For paywalled or blocked sites you can open yourself |
-| Firecrawl API | A `FIRECRAWL_API_KEY` environment variable | Only for terminal or scheduled runs where the connector is not added. Needs a Firecrawl account, so it is not a fallback for users without one |
+| A Claude account with code execution turned on | Running the skill. Free, Pro, Max, Team and Enterprise plans all work | Your current plan |
+| A Firecrawl account, connected to Claude | Reading articles for bylines and dates. Recommended, not required | Free plan (1,000 credits a month) is enough |
+| Claude in Chrome | Reading paywalled pages you can open yourself. Optional | Free |
+| Gmail, Google Sheets, Zapier connectors | Email drafts, a shared tracker, logging replies. Optional | Free to connect |
+| From the client | Their media list, one approver, confirmed figures, consent from anyone in the story, a native speaker for Chinese pitches | The skill asks for these as it goes |
 
-### Optional connectors
+You do not need Claude Code, GitHub, Python or anything installed on your computer. The skill runs in an ordinary Claude chat on the web, desktop or mobile app, and its scripts run in Claude's own sandbox.
 
-| Connector | Used for |
+## Set up in Claude chat (about 10 minutes)
+
+Do the steps in order. Each ends with a check.
+
+### Step 1. Turn on code execution
+
+The skill runs Python scripts, so Claude needs code execution.
+
+- **Free, Pro or Max.** In Claude, open Settings, then Capabilities, and turn on **Code execution and file creation** (called **Create and edit files** in the newer settings layout).
+- **Team or Enterprise.** An owner opens Organization settings, then Plugins and skills, then the Policy tab, and turns on both **Code execution and file creation** and **Skills**. Members cannot change this themselves.
+
+Check. The setting shows as on.
+
+### Step 2. Create a Firecrawl account
+
+1. Go to [firecrawl.dev](https://www.firecrawl.dev) and click Sign up.
+2. Sign up with Google, GitHub or an email address. New accounts start on the free plan, and no card is asked for.
+
+Check. You can see the Firecrawl dashboard with 1,000 credits.
+
+Which plan. The free plan is enough. It gives 1,000 credits a month, refreshed monthly. A search costs 2 credits and reading one article costs 1, so it covers 500 searches or 1,000 articles a month. A full cycle used about 40 credits in testing, which is roughly 20 cycles a month on the free plan. Unused credits do not roll over. Move to the Hobby plan only if you run many cycles a month or several people share one account.
+
+### Step 3. Connect Firecrawl to Claude
+
+1. Open the [Firecrawl connector in Claude](https://claude.ai/directory/connectors/firecrawl), or in Claude open Customize, then Connectors, and search for Firecrawl.
+2. Click Connect. Firecrawl opens in your browser.
+3. Sign in with the account from step 2, choose your team, and approve access. You do not need an API key.
+
+Check. Start a new chat, click the **+** button at the bottom left, open Connectors, and make sure Firecrawl is turned on. Then ask "Search the web with Firecrawl for today's news on [any topic]". The reply should show Firecrawl being used.
+
+### Step 4. Download the skill file
+
+Download **[dist/media-outreach.zip](dist/media-outreach.zip)** from this repo. On GitHub, open the file and click the download button (Download raw file). Do not unzip it. The repo is private, so you need to be signed in to GitHub with access to it; if you do not have access, ask the owner to send you the file.
+
+If someone sent you `media-outreach.skill` in a Claude chat instead, download that. It is the same file; if the upload in step 5 does not accept it, rename it to `media-outreach.zip`.
+
+Do not use GitHub's green Code button, then Download ZIP. That downloads the whole repo, which Claude will not accept as a skill.
+
+Check. You have one file, `media-outreach.zip`, of about 60 KB.
+
+### Step 5. Upload the skill to Claude
+
+1. In Claude, open Customize, then Skills.
+2. Click the **+** button, then **Create skill**, then **Upload a skill**.
+3. Choose `media-outreach.zip`.
+
+Check. **media-outreach** appears in your skills list with its toggle on. If the toggle is off, turn it on.
+
+### Step 6. Try it
+
+Start a new chat, make sure Firecrawl is on (step 3), and type
+
+> /media-outreach Run media outreach for [company]. We want [spokesperson] quoted on [topic] in Singapore, in English and Chinese.
+
+Check. Claude says it is using the media-outreach skill, researches, and shows you a situation brief, then asks you to pick angles.
+
+That is the whole setup. The skill is private to your account. On a Team or Enterprise plan you can share it from Customize, then Skills, once an owner has turned sharing on.
+
+## If something goes wrong
+
+| What you see | What to do |
 |---|---|
-| Gmail | One draft per approved pitch, saved as a draft and never sent |
-| Google Sheets | A shared tracker, if you ask for one |
-| Zapier | Logging replies to the tracker, if you ask |
-| Scheduled tasks | A monthly rerun of steps 1 to 5 that leaves drafts for review |
+| The upload is rejected | Make sure you uploaded `dist/media-outreach.zip` and not the whole repo. The zip must hold a folder called `media-outreach` with `SKILL.md` inside it. Check code execution is on (step 1) |
+| There is no Skills page, or no Upload option | Code execution or Skills is off. On Team or Enterprise, ask an owner to do step 1 |
+| Claude does not use the skill | Type `/media-outreach` at the start of the message, or say "use the media-outreach skill". Check its toggle is on in Customize, then Skills |
+| Claude says Firecrawl is not available | Turn Firecrawl on under the **+** button in that chat. If it is missing, repeat step 3 |
+| Firecrawl says you are out of credits | Wait for the monthly refresh or move to a paid plan. The skill falls back to Claude's own web search meanwhile, with more bylines marked "to confirm" |
+| Many bylines come back "to confirm" | Usually paywalled pages. Connect Claude in Chrome and open the page in your own browser when Claude asks |
 
-### From the client, before anything goes out
+## Using it day to day
 
-The skill flags these as questions rather than guessing them. The client's media list or a media database for contact addresses, one named approver, the single media contact if an issue is open, confirmation of every figure, consent and vetting for any person from the story, and a native speaker to check Chinese pitches.
+Type `/media-outreach` or ask in plain words, and give the situation. Claude shows you the brief and asks you to pick angles before it researches reporters. Say "reactive" for a running story, which starts from the last 72 hours of coverage.
 
-## Installing
+**Keep the latest `outreach.json`.** In a chat, the cycle lives inside that one conversation. Claude sends `outreach.json` with the review pack and again whenever the tracker changes. To carry on in another chat (follow-ups, results, evaluation), attach it and say "carry on this outreach cycle". If you work in a Claude Project, save it to the Project's files so every chat there can use it.
 
-You do not need Claude Code. The skill runs in an ordinary Claude chat on the web, desktop or mobile app, and every script runs in Claude's own code sandbox, so nothing is installed on your computer. Claude Code is only another way to run it.
+**Monthly reruns.** Ask Claude in a chat to set up a scheduled task that reruns the research for the company each month and leaves drafts for review.
 
-### In Claude chat (web, desktop or mobile)
+**Updating the skill.** Download the new `dist/media-outreach.zip`, delete the old skill in Customize, then Skills (the **...** button, then Delete), and upload the new one as in step 5.
 
-1. Get the package. Either download `media-outreach.skill` from a Claude conversation, or build it from this repo.
+## Set up in Claude Code (optional)
+
+Only if you also want to run it in Claude Code in a terminal.
+
+1. If you uploaded the skill in Claude chat, sign in to Claude Code with the same account and it loads the skill and your connectors. Go to step 3.
+2. Otherwise, copy the skill folder into your personal skills folder.
 
    ```bash
    git clone https://github.com/andy-digi/media-outreach-skill.git
-   cd media-outreach-skill/skill
-   zip -r media-outreach.zip media-outreach -x '*/__pycache__/*'
+   mkdir -p ~/.claude/skills
+   cp -R media-outreach-skill/skill/media-outreach ~/.claude/skills/
    ```
 
-   The repo is private, so cloning needs a GitHub account with access to it (sign in with `gh auth login` first, or download the zip from the repo page).
+   The repo is private, so cloning needs a GitHub account with access (run `gh auth login` first). For one project only, copy it to `.claude/skills/media-outreach` inside that project. Restart Claude Code if the skills folder is new.
+3. Install the Python packages once (Python 3.9 or later).
 
-   The zip must contain the `media-outreach` folder at its top level, with `SKILL.md` inside it. A `.skill` file is the same zip under another name; rename it to `.zip` if the upload asks for one.
-2. Check that code execution is on (see Prerequisites).
-3. Open Customize, then Skills.
-4. Click the plus button, then Create skill, then Upload a skill, and choose the zip.
-5. Make sure the skill's toggle is on.
-6. Sign up for Firecrawl and add its connector (see Prerequisites), and any optional connectors you want.
+   ```bash
+   pip install python-docx openpyxl requests
+   ```
 
-A skill you upload is private to your account. On a Team or Enterprise plan you can share it from Customize, then Skills, once an owner has turned sharing on.
+4. If Firecrawl did not come over from your Claude account, add it with `claude mcp add --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth`, then run `/mcp` and finish the sign-in.
 
-Skills turned on in your Claude account also load in Claude Code when you sign in with the same account, so one upload covers both.
+Check. Run `/skills` and look for media-outreach.
 
-### Running it in Claude chat, and how it differs from Claude Code
+### How Claude chat and Claude Code differ
 
 | | Claude chat | Claude Code |
 |---|---|---|
-| Install | Upload the zip once. Nothing on your computer | Copy the folder and install the Python packages, or sign in with the account the skill was uploaded to |
-| Python packages | Already in Claude's sandbox | `pip install python-docx openpyxl requests` |
-| Reading articles | Firecrawl connector first (recommended), then Claude's web search, then Claude in Chrome for pages you can open yourself. The sandbox cannot fetch most websites directly, so `fetch_page.py` direct fetch does not run | Firecrawl, then direct fetch from your machine, then Chrome, then web search |
-| Where the cycle lives | Inside the one conversation | In a folder on your computer |
-| Carrying on later | Claude sends `outreach.json` with the review pack. Attach it to a new chat, say "carry on this outreach cycle", and Claude picks up where it left off | Point Claude at the same folder |
-| Monthly reruns | A scheduled task, set up from the chat | The same |
-
-In chat, keep the latest `outreach.json` Claude sends. It is the whole cycle (facts, coverage, angles, targets and their cases, pitches, follow-ups and results), and `tracker.xlsx` and the Word files are built from it. Claude sends a fresh copy whenever the tracker changes. If you work in a Claude Project, you can save it to the Project's files so every chat in the Project can use it.
-
-### In Claude Code (optional)
-
-If you already uploaded the skill in Claude chat, it loads in Claude Code when you sign in with the same account, and you only need the Python packages below. Otherwise, copy the skill folder into your personal skills folder, so it loads in every project.
-
-```bash
-git clone https://github.com/andy-digi/media-outreach-skill.git
-mkdir -p ~/.claude/skills
-cp -R media-outreach-skill/skill/media-outreach ~/.claude/skills/
-pip install python-docx openpyxl requests
-```
-
-For one project only, copy it to `.claude/skills/media-outreach` inside that project instead. If the skills folder did not exist when Claude Code started, restart it. Run `/skills` to see it listed.
-
-### Updating
-
-Pull the repo and repeat the install. On claude.ai, delete the old skill from Customize, then Skills, and upload the new zip. In Claude Code, copy the folder over the old one.
-
-### Checking the install
-
-From the repo root, run the tests. They run every script on anonymised fixtures and need no network.
-
-```bash
-bash tests/run_cases.sh
-```
-
-## Using it
-
-Type `/media-outreach` or ask in plain words, and give the situation. For example.
-
-> Run media outreach for [company]. We want [spokesperson] quoted on [topic] in Singapore and Hong Kong, in English and Chinese, and we have [news] to announce next month.
-
-Claude starts a work folder, shows you the brief, and asks you to pick angles before it researches targets. Say "reactive" for a running story, which starts from the last 72 hours of coverage.
+| Install | Upload the zip once | Synced from your Claude account, or the folder copied in, plus the Python packages |
+| Reading articles | Firecrawl, then Claude's web search, then Claude in Chrome. The sandbox cannot fetch most sites directly | Firecrawl, then a direct fetch from your machine, then Chrome, then web search |
+| Where the cycle lives | Inside the conversation, carried on with `outreach.json` | In a folder on your computer |
+| Without the Firecrawl connector | Claude's web search | Also `FIRECRAWL_API_KEY` from [firecrawl.dev/app/api-keys](https://www.firecrawl.dev/app/api-keys) for terminal or scheduled runs |
 
 ## What is in this repo
 
@@ -195,3 +181,14 @@ Claude starts a work folder, shows you the brief, and asks you to pick angles be
 | `scripts/fetch_page.py` | Reads pages without Firecrawl, by direct fetch or from your browser |
 | `scripts/browser_snippet.js` | The script Claude in Chrome runs on an article to return its byline fields |
 | `scripts/firecrawl_api.py` | Optional direct Firecrawl calls where a key exists but the connector is not added |
+
+## For maintainers
+
+After changing anything under `skill/media-outreach`, run the tests and rebuild the upload file, then commit both.
+
+```bash
+bash tests/run_cases.sh
+./build.sh
+```
+
+The tests run every script on anonymised fixtures and need no network. `build.sh` writes `dist/media-outreach.zip` with the `media-outreach` folder at its top level, which is the layout Claude's upload expects. Keep the description in `SKILL.md` under 200 characters, the limit for skills uploaded to claude.ai.

@@ -1,6 +1,6 @@
 ---
 name: media-outreach
-description: Runs any media and creator outreach from a situation or story the user shares, planned or reactive, including spokesperson commentary, human stories, corporate news, launches, data stories, events and issues. Researches the company's position, coverage, peers and public moments, proposes story angles, finds and ranks named journalists and creators from their recent work, drafts pitches in English and Chinese for review, and evaluates coverage afterwards. Use when the user asks for an outreach plan, a media list, pitch targets, journalist research, a reactive response to a running story, or pitches for a company, launch or issue, or types /media-outreach.
+description: Media and creator outreach from a situation you share. Researches coverage, proposes angles, ranks journalists, drafts English and Chinese pitches. Use for pitch plans, media lists, /media-outreach.
 ---
 
 # Media and creator outreach
